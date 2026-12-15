@@ -16,7 +16,8 @@ export interface CustomerOrder {
   contactName: string; contactNumber: string; address: string | null; note: string | null;
   totalCentavos: number; createdAt: string;
   items: { productId: number; productName: string; unit: string; unitPriceCentavos: number; quantity: number; subtotalCentavos: number }[];
-  history: { toStatus: string; at: string; actorRole: string | null }[];
+  history: { fromStatus: string | null; toStatus: string; at: string; actorRole: string | null; reason: string | null }[];
+  cancellable: boolean;
 }
 export const CART = ["cart"] as const;
 

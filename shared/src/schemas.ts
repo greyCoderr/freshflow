@@ -44,3 +44,18 @@ export type ChangePasswordInput = z.infer<typeof changePasswordSchema>;
 export type CreateUserInput = z.infer<typeof createUserSchema>;
 export type CheckoutInput = z.infer<typeof checkoutSchema>;
 export type CartLineInput = z.infer<typeof cartLineSchema>;
+
+/** Customer cancels their own order (only while NEW). The reason is required and shown to staff. */
+export const cancelOrderSchema = z.object({
+  operationKey: z.string().uuid(),
+  reason: z.string().trim().min(3, "Tell us briefly why you are cancelling").max(300),
+});
+export type CancelOrderInput = z.infer<typeof cancelOrderSchema>;
+
+/** Staff moves an order. Whether `to` is allowed is decided on the server from the current status. */
+export const orderStatusChangeSchema = z.object({
+  operationKey: z.string().uuid(),
+  to: z.enum(["NEW", "CONFIRMED", "PREPARING", "READY_FOR_PICKUP", "OUT_FOR_DELIVERY", "COMPLETED", "REJECTED", "CANCELLED"]),
+  reason: z.string().trim().max(300).optional(),
+});
+export type OrderStatusChangeInput = z.infer<typeof orderStatusChangeSchema>;

@@ -13,8 +13,7 @@ export function mountGuardedAreas(app: Express, env: Env) {
   const built: Partial<Record<(typeof API_GUARDS)[number]["path"], Router>> = {
     "/api/users": userRoutes(env),
     "/api/cart": cartRoutes(),
-    // 0003 builds placing an order and its receipt; list, tracking and cancel arrive in 0004 (still 501 until then).
-    "/api/orders": Router().use(orderRoutes(), notBuilt),
+    "/api/orders": orderRoutes(),
   };
   for (const g of API_GUARDS) app.use(g.path, requirePermission(g.permission), built[g.path] ?? notBuilt);
 }

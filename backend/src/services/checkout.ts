@@ -1,4 +1,4 @@
-import { CART_PROBLEM_TEXT, cartLineProblem, formatPeso, type CartLineProblem, type CheckoutInput, type RoleName } from "@freshflow/shared";
+import { CUSTOMER_CANCELLABLE, REASON_REQUIRED, CART_PROBLEM_TEXT, cartLineProblem, isOrderActive, formatPeso, type CartLineProblem, type CheckoutInput, type RoleName } from "@freshflow/shared";
 import type { Prisma } from "../generated/prisma/index.js";
 import { prisma } from "../db.js";
 import { HttpError } from "../lib/http.js";
@@ -14,7 +14,10 @@ export interface CustomerOrder {
   contactName: string; contactNumber: string; address: string | null; note: string | null;
   totalCentavos: number; createdAt: string;
   items: { productId: number; productName: string; unit: string; unitPriceCentavos: number; quantity: number; subtotalCentavos: number }[];
-  history: { toStatus: string; at: string; actorRole: string | null }[];
+  /** reason only for Rejected/Cancelled steps (the customer's own reason, or the one staff gave). */
+  history: { fromStatus: string | null; toStatus: string; at: string; actorRole: string | null; reason: string | null }[];
+  /** BFDC-TBD (08 #3): true only while NEW. The server checks again on cancel. */
+  cancellable: boolean;
 }
 const orderInclude = { items: { orderBy: { id: "asc" } }, history: { orderBy: { id: "asc" } } } as const satisfies Prisma.OrderInclude;
 type OrderRow = Prisma.OrderGetPayload<{ include: typeof orderInclude }>;
@@ -25,7 +28,11 @@ export function toCustomerOrder(o: OrderRow): CustomerOrder {
     contactName: o.contactName, contactNumber: o.contactNumber, address: o.address, note: o.note,
     totalCentavos: o.totalCentavos, createdAt: o.createdAt.toISOString(),
     items: o.items.map((i) => ({ productId: i.productId, productName: i.productName, unit: i.unit, unitPriceCentavos: i.unitPriceCentavos, quantity: i.quantity, subtotalCentavos: i.subtotalCentavos })),
-    history: o.history.map((h) => ({ toStatus: h.toStatus, at: h.createdAt.toISOString(), actorRole: h.actorRole })),
+    history: o.history.map((h) => ({
+      fromStatus: h.fromStatus, toStatus: h.toStatus, at: h.createdAt.toISOString(), actorRole: h.actorRole,
+      reason: REASON_REQUIRED.includes(h.toStatus) ? h.reason : null,
+    })),
+    cancellable: CUSTOMER_CANCELLABLE.includes(o.status),
   };
 }
 
@@ -137,4 +144,25 @@ export async function placeOrder(user: { id: number; role: RoleName }, input: Ch
 export async function findCustomerOrder(userId: number, orderNo: string): Promise<CustomerOrder | null> {
   const o = await prisma.order.findFirst({ where: { orderNo, customer: { userId } }, include: orderInclude });
   return o ? toCustomerOrder(o) : null;
+}
+
+export interface CustomerOrderSummary {
+  orderNo: string; status: string; fulfillment: string; totalCentavos: number; createdAt: string; updatedAt: string;
+  itemCount: number; lines: number; firstItems: string[]; active: boolean;
+}
+
+/** The customer's own orders: active ones first, then the rest; newest first within each group. */
+export async function listCustomerOrders(userId: number): Promise<CustomerOrderSummary[]> {
+  const rows = await prisma.order.findMany({
+    where: { customer: { userId } }, orderBy: [{ createdAt: "desc" }, { id: "desc" }], take: 200,
+    include: { items: { orderBy: { id: "asc" }, select: { productName: true, quantity: true } } },
+  });
+  const out = rows.map((o) => ({
+    orderNo: o.orderNo, status: o.status, fulfillment: o.fulfillment, totalCentavos: o.totalCentavos,
+    createdAt: o.createdAt.toISOString(), updatedAt: o.updatedAt.toISOString(),
+    itemCount: o.items.reduce((n, i) => n + i.quantity, 0), lines: o.items.length,
+    firstItems: o.items.slice(0, 3).map((i) => i.productName), active: isOrderActive(o.status),
+  }));
+  // Stable sort keeps newest-first inside each group.
+  return out.sort((a, b) => Number(b.active) - Number(a.active));
 }
