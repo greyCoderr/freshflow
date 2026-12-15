@@ -98,3 +98,24 @@ export const posSaleSchema = z.object({
   amountPaidCentavos: z.number({ invalid_type_error: "Enter the cash received" }).int().nonnegative().max(100_000_000),
 });
 export type PosSaleInput = z.infer<typeof posSaleSchema>;
+
+/* Admin products (product.manage). Price is integer centavos; orders and sales keep their own snapshots, so editing
+   a price never changes past totals. Stock is NOT set here: a new product starts at 0 and gets stock through Stock In. */
+const optionalText = (max: number) => z.string().trim().max(max).optional().transform((s) => (s ? s : null));
+/** Only https links or a site path such as /images/milk.jpg, so a stored link can never run script. */
+const imageUrl = z.string().trim().max(300).optional()
+  .refine((s) => !s || /^https:\/\/[^\s"'<>]+$/i.test(s) || /^\/[^\s"'<>]*$/.test(s), "Use an https:// link or a path starting with /")
+  .transform((s) => (s ? s : null));
+export const productFieldsSchema = z.object({
+  name: z.string().trim().min(2, "Enter at least 2 characters").max(100),
+  category: z.string().trim().min(2, "Enter a category").max(60),
+  unit: z.string().trim().min(1, "Enter the unit, e.g. 1 L bottle").max(20),
+  description: optionalText(400),
+  imageUrl,
+  priceCentavos: z.number({ invalid_type_error: "Enter a price" }).int().min(1, "Enter a price above ₱0.00").max(10_000_000, "That price is too high"),
+});
+export const productCreateSchema = productFieldsSchema.extend({
+  reorderLevel: z.number().int().min(0).max(100_000).default(0),
+});
+export type ProductFieldsInput = z.infer<typeof productFieldsSchema>;
+export type ProductCreateInput = z.infer<typeof productCreateSchema>;

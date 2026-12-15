@@ -28,6 +28,8 @@ export const API_GUARDS = [
   { path: "/api/members", permission: "member.view" },
   { path: "/api/employees", permission: "employee.view" },
   { path: "/api/reports", permission: "report.view" },
+  // Admin product catalog: add, edit, retire / restore. The public list stays at /api/products.
+  { path: "/api/staff/products", permission: "product.manage" },
   { path: "/api/users", permission: "user.manage" },
   { path: "/api/roles", permission: "role.manage" },
   { path: "/api/audit", permission: "audit.view" },

@@ -1,4 +1,4 @@
-import { ArrowLeftRight, Wheat, ClipboardList, FileText, History, IdCard, LayoutDashboard, MessageSquare, Package, ShieldCheck, ShoppingBasket, UserCog, Users, type LucideIcon } from "lucide-react";
+import { ArrowLeftRight, Milk, Wheat, ClipboardList, FileText, History, IdCard, LayoutDashboard, MessageSquare, Package, ShieldCheck, ShoppingBasket, UserCog, Users, type LucideIcon } from "lucide-react";
 import type { Permission } from "@freshflow/shared";
 
 export interface StaffNavItem { to: string; label: string; icon: LucideIcon; permission: Permission | null; group: string }
@@ -11,6 +11,7 @@ export const STAFF_NAV: readonly StaffNavItem[] = [
   { to: "/staff/concerns", label: "Concerns", icon: MessageSquare, permission: "concern.respond", group: "Selling" },
   { to: "/staff/inventory", label: "Inventory", icon: Package, permission: "inventory.view", group: "Stock" },
   { to: "/staff/movements", label: "Stock Movements", icon: ArrowLeftRight, permission: "movement.view", group: "Stock" },
+  { to: "/staff/products", label: "Products", icon: Milk, permission: "product.manage", group: "Stock" },
   { to: "/staff/materials", label: "Raw Materials", icon: Wheat, permission: "inventory.view", group: "Stock" },
   { to: "/staff/members", label: "Members", icon: Users, permission: "member.view", group: "People" },
   { to: "/staff/employees", label: "Employees", icon: IdCard, permission: "employee.view", group: "People" },
