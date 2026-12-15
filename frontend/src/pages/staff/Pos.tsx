@@ -69,9 +69,11 @@ export function Pos() {
     const onKey = (e: KeyboardEvent) => {
       const typing = e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement;
       if (e.key === "/" && !typing && !confirming) { e.preventDefault(); searchRef.current?.focus(); }
-      if (e.key === "Enter" && (e.ctrlKey || e.metaKey) && !confirming && !sale.isPending) {
+      if (e.key === "Enter" && (e.ctrlKey || e.metaKey) && !sale.isPending) {
         e.preventDefault();
-        if (canComplete) setConfirming(true); else if (lines.length) cashRef.current?.focus();
+        // First Ctrl+Enter opens the confirmation step; Ctrl+Enter again (inside it) completes the sale.
+        if (confirming) { if (canComplete) sale.mutate(); }
+        else if (canComplete) setConfirming(true); else if (lines.length) cashRef.current?.focus();
       }
     };
     document.addEventListener("keydown", onKey);
@@ -168,7 +170,7 @@ export function Pos() {
                       .map((v) => <button key={v} type="button" className="btn ghost small" onClick={() => setCash((v / 100).toFixed(2))}>{v === total ? "Exact" : formatPeso(v)}</button>)}
                   </div>
                 </div>
-                <p id="pos-change" className={`pos-change${change != null && change < 0 ? " short" : ""}`} aria-live="polite">
+                <p id="pos-change" className={`pos-change${change != null && change < 0 ? " short" : ""}${paid == null ? " waiting" : ""}`} aria-live="polite">
                   {paid == null ? (cash ? "Enter an amount like 500 or 500.50" : "Change appears here") : change! < 0 ? <>Short by <span className="mono">{formatPeso(-change!)}</span></> : <>Change <span className="mono">{formatPeso(change!)}</span></>}
                 </p>
                 <button type="button" className="btn block big" disabled={!canComplete || sale.isPending} aria-busy={sale.isPending || undefined}
@@ -190,7 +192,7 @@ export function Pos() {
           <div className="leader"><dt>Cash received</dt><dd>{formatPeso(paid ?? 0)}</dd></div>
           <div className="leader big"><dt>Change</dt><dd>{formatPeso(Math.max(0, change ?? 0))}</dd></div>
         </dl>
-        <p className="hint">Cash only. Stock is taken off when you confirm.</p>
+        <p className="hint">Cash only. Stock is taken off when you confirm. Ctrl+Enter again confirms.</p>
       </Dialog>
 
       <TodaySales />

@@ -43,11 +43,11 @@ export function Materials() {
                   <td className="num mono">{trim(m.reorderLevel)} {m.unit}</td>
                   <td>{m.level === "OK" ? <span className="quiet">OK</span> : <StatusMark status={m.level} />}</td>
                   <td className="mono">{m.lastReceived ?? "—"}</td>
-                  <td className="row-btns">
+                  <td className="actions"><div className="row-btns">
                     {canIn && <button className="btn small" onClick={() => setMove({ m, direction: "IN" })}>Receive<span className="sr-only"> {m.name}</span></button>}
                     {canOut && <button className="btn ghost small" onClick={() => setMove({ m, direction: "OUT" })}>Use / remove<span className="sr-only"> {m.name}</span></button>}
                     <button className="btn ghost small" onClick={() => setHistory(m)}>History<span className="sr-only"> of {m.name}</span></button>
-                  </td>
+                  </div></td>
                 </tr>
               ))}
             </tbody>

@@ -21,12 +21,16 @@ export function StaffLayout() {
   const section = sectionFor(loc.pathname);
 
   // Drawer (under 1024px): close on navigation, Escape closes, focus goes in and comes back, content behind is inert.
+  // Set when the drawer is closed with Escape or the close button: focus goes back to Menu once the page
+  // behind is no longer inert (focusing it earlier silently fails).
+  const refocus = useRef(false);
+  const closeDrawer = () => { refocus.current = true; setOpen(false); };
   useEffect(() => { setOpen(false); }, [loc.pathname]);
   useEffect(() => {
     if (main.current) main.current.inert = open;
-    if (!open) return;
+    if (!open) { if (refocus.current) { refocus.current = false; menuBtn.current?.focus(); } return; }
     rail.current?.querySelector<HTMLElement>("a,button")?.focus();
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") { setOpen(false); menuBtn.current?.focus(); } };
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") closeDrawer(); };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
   }, [open]);
@@ -38,7 +42,7 @@ export function StaffLayout() {
         <div className="rail-head">
           <Link to="/staff" className="rail-brand">FreshFlow</Link>
           <span className="rail-sub mono">BFDC workspace</span>
-          <button type="button" className="rail-close" onClick={() => { setOpen(false); menuBtn.current?.focus(); }} aria-label="Close menu"><X {...ICON} /></button>
+          <button type="button" className="rail-close" onClick={closeDrawer} aria-label="Close menu"><X {...ICON} /></button>
         </div>
         <div className="rail-links">
           {groups.map((g) => (
