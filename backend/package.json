@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "dev": "tsx watch --env-file=../.env src/server.ts",
-    "build": "tsc -p .",
+    "build": "tsc -p . && node -e \"require('node:fs').cpSync('src/generated','dist/generated',{recursive:true})\"",
     "prisma:generate": "prisma generate",
     "db:migrate": "node --env-file=../.env ../node_modules/prisma/build/index.js migrate dev",
     "db:deploy": "node --env-file=../.env ../node_modules/prisma/build/index.js migrate deploy",

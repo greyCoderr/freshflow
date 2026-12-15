@@ -60,11 +60,11 @@ export function Inventory() {
                   <td className="num mono strong">{r.available}</td>
                   <td><StockBar available={r.available} physical={r.physical} reorderLevel={r.reorderLevel} /></td>
                   <td className="num mono">{r.reorderLevel}</td>
-                  <td className="row-btns">
+                  <td className="actions"><div className="row-btns">
                     {canIn && r.isActive && <button className="btn small" onClick={() => setMode({ kind: "in", row: r })}>Stock in<span className="sr-only"> {r.name}</span></button>}
                     {canAdjust && <button className="btn ghost small" onClick={() => setMode({ kind: "adjust", row: r })}>Adjust<span className="sr-only"> {r.name}</span></button>}
                     {canAdjust && <button className="btn ghost small" onClick={() => setMode({ kind: "reorder", row: r })}>Reorder level<span className="sr-only"> for {r.name}</span></button>}
-                  </td>
+                  </div></td>
                 </tr>
               ))}
             </tbody>

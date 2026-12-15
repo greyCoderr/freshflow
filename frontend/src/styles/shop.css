@@ -6,7 +6,7 @@
 .prow-name{font-size:1.5rem;margin:0 0 4px}
 .prow-price{margin:0}
 .prow-price dt{color:var(--ink-2)}
-.prow-price dd{margin:0;font-size:1.125rem}
+.prow-price dd{margin:0;font-size:1.25rem;font-weight:600;color:var(--pine-d)}
 .prow-desc{margin:6px 0 0;color:var(--ink-2);max-width:68ch}
 .prow-stock{margin:8px 0 0;font-size:.875rem;color:var(--sage-d);display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .prow-act{align-items:flex-start}
@@ -27,7 +27,7 @@
 .cart-count{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:var(--r-pill,999px);background:var(--pine);color:var(--ivory);font-size:.75rem}
 
 /* receipt slip (shared) */
-.receipt{padding:32px 24px;background:#fffdf6}
+.receipt{padding:32px 24px;background:var(--surface)}
 .receipt-title{font-size:1.25rem;margin:0 0 4px}
 .receipt-meta{font-size:.8125rem;color:var(--ink-2);padding-bottom:12px;border-bottom:1px dashed var(--rule);margin-bottom:8px}
 .receipt-lines{margin:0}
@@ -36,7 +36,7 @@
 .receipt-line dd{margin:0}
 .receipt-detail{color:var(--ink-2);font-size:.8125rem}
 .receipt-total{margin-top:10px;padding-top:12px;border-top:1px dashed var(--rule);align-items:baseline}
-.receipt-amount{font-family:var(--font-display);font-size:1.75rem;font-variant-numeric:tabular-nums}
+.receipt-amount{font-family:var(--font-display);font-size:2rem;color:var(--pine-d);font-variant-numeric:tabular-nums}
 .receipt-foot{margin-top:18px;display:grid;gap:12px}
 .receipt-foot .notice{margin:0}
 .receipt-foot .notice ul{margin:6px 0 0;padding-left:18px}
@@ -106,9 +106,11 @@
 /* 0004: My Orders and order tracking */
 .section-title{font-size:1.25rem;margin:32px 0 12px;display:flex;align-items:center;gap:10px}
 .section-title .count{font-family:var(--font-mono);font-size:.875rem;color:var(--ink-2)}
-.olist{list-style:none;margin:0;padding:0;border-top:1px solid var(--rule)}
+.olist{list-style:none;margin:0;padding:0}
+.olist{border:1px solid var(--rule);border-radius:var(--r-md);background:var(--surface);overflow:hidden}
 .orow{border-bottom:1px solid var(--rule)}
-.orow-link{display:grid;grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:"no status total" "items items items" "meta meta meta";gap:4px 16px;padding:16px 8px;color:inherit;text-decoration:none;align-items:center}
+.orow:last-child{border-bottom:0}
+.orow-link{display:grid;grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:"no status total" "items items items" "meta meta meta";gap:4px 16px;padding:18px 20px;color:inherit;text-decoration:none;align-items:center}
 .orow-link:hover{background:color-mix(in srgb,var(--sage) 40%,transparent)}
 .orow-no{grid-area:no;font-size:1.0625rem;color:var(--pine);text-decoration:underline;text-underline-offset:3px}
 .orow-items{grid-area:items}
@@ -128,21 +130,13 @@
 .danger-text:hover{background:var(--berry-bg)!important}
 
 /* route-line timeline (07 §5.5): filled = done, ring = current, hollow = future, cross = ended */
-.route{list-style:none;margin:0;padding:0}
-.route-step{display:grid;grid-template-columns:24px 1fr;gap:14px;position:relative;padding-bottom:22px}
-.route-step:not(:last-child)::before{content:"";position:absolute;left:11px;top:22px;bottom:0;width:2px;background:var(--rule)}
-.route-step.done:not(:last-child)::before{background:var(--pine)}
-.route-dot{width:24px;height:24px;border-radius:50%;border:2px solid var(--rule);background:var(--ivory);display:grid;place-items:center;font-size:.75rem;line-height:1}
-.route-step.done .route-dot{background:var(--pine);border-color:var(--pine)}
-.route-step.current .route-dot{border:6px solid var(--pine);background:var(--ivory)}
-.route-step.ended .route-dot{border-color:var(--berry);background:var(--berry-bg);color:var(--berry);font-weight:700}
-.route-label{margin:0;font-weight:600}
-.route-step.future .route-label{color:var(--ink-2);font-weight:400}
-.route-step.ended .route-label{color:var(--berry)}
+.route li.ended::before{content:"✕";color:#fff;font-size:9px;line-height:10px;text-align:center;font-weight:700}
+.route li:last-child{padding-bottom:0}
+.route-label{margin:0;font-weight:600;line-height:1.4}
+.route li.future .route-label{color:var(--ink-2);font-weight:400}
+.route li.ended .route-label{color:var(--berry)}
 .route-meta{margin:2px 0 0;font-size:.875rem;color:var(--ink-2)}
 .route-reason{margin:4px 0 0;font-size:.9375rem}
 
 /* dialog form fields */
-.field textarea{min-height:88px;padding:10px 12px;border:1px solid var(--ink-2);border-radius:var(--r-sm);background:#fff;font:inherit;color:var(--ink);resize:vertical}
-.field textarea[aria-invalid]{border-color:var(--berry)}
 .dialog.wide{max-width:640px}

@@ -23,8 +23,7 @@ export function RouteLine({ status, fulfillment, history }: { status: OrderStatu
         const state = ended && s === status ? "ended" : i < currentIdx ? "done" : i === currentIdx ? (s === "COMPLETED" ? "done" : "current") : "future";
         const word = { done: "Done", current: "Current step", future: "Not yet", ended: "Ended" }[state];
         return (
-          <li key={s} className={`route-step ${state}`} aria-current={state === "current" ? "step" : undefined}>
-            <span className="route-dot" aria-hidden="true">{state === "ended" ? "✕" : ""}</span>
+          <li key={s} className={state} aria-current={state === "current" ? "step" : undefined}>
             <div className="route-text">
               <p className="route-label">{ORDER_STATUS_LABELS[s]} <span className="sr-only">({word})</span></p>
               {h && <p className="route-meta"><time dateTime={h.at}>{formatDateTime(h.at)}</time>{h.actorRole && <> · {ROLE_WORD[h.actorRole] ?? "BFDC"}</>}</p>}
