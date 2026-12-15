@@ -278,6 +278,7 @@ model OrderStatusHistory {
   reason     String?      @db.VarChar(300)
   actorId    Int?
   actorRole  String?      @db.VarChar(40)
+  operationKey String?    @unique @db.VarChar(40) // 0004: cancel / status change idempotency
   createdAt  DateTime     @default(now())
   @@index([orderId, createdAt])
 }

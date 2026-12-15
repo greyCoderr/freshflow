@@ -43,3 +43,32 @@ export const MOVEMENT_EFFECT: Record<MovementType, { physical: 1 | 0 | -1; reser
   ORDER_RESERVED: { physical: 0, reserved: 1 },
 };
 export const availableStock = (physical: number, reserved: number) => physical - reserved;
+
+/** Plain-language status names, shared so the API messages and the UI say the same thing. */
+export const ORDER_STATUS_LABELS: Record<OrderStatus, string> = {
+  NEW: "New", CONFIRMED: "Confirmed", PREPARING: "Preparing", READY_FOR_PICKUP: "Ready for Pickup",
+  OUT_FOR_DELIVERY: "Out for Delivery", COMPLETED: "Completed", REJECTED: "Rejected", CANCELLED: "Cancelled",
+};
+
+/** Customers may cancel only while the order is NEW (BFDC-TBD 08 #3). */
+export const CUSTOMER_CANCELLABLE: readonly OrderStatus[] = ["NEW"];
+export const isOrderActive = (s: OrderStatus) => !ORDER_TERMINAL.includes(s);
+
+/**
+ * Forward progress of an order. Used to decide when stock is deducted: an order is deducted the first time it
+ * reaches a status at or beyond the `deduct_at` setting (BFDC-TBD 08 #2, default CONFIRMED). Ended states have no rank.
+ */
+export const ORDER_PROGRESS: Partial<Record<OrderStatus, number>> = {
+  NEW: 0, CONFIRMED: 1, PREPARING: 2, READY_FOR_PICKUP: 3, OUT_FOR_DELIVERY: 3, COMPLETED: 4,
+};
+export const DEDUCT_AT_OPTIONS = ["CONFIRMED", "PREPARING", "COMPLETED"] as const;
+export type DeductAt = (typeof DEDUCT_AT_OPTIONS)[number];
+export function reachesDeduction(to: OrderStatus, deductAt: DeductAt): boolean {
+  const r = ORDER_PROGRESS[to];
+  return r !== undefined && r >= ORDER_PROGRESS[deductAt]!;
+}
+
+/** Route line for the customer timeline: the steps an order goes through when nothing goes wrong. */
+export function orderRoute(fulfillment: "PICKUP" | "DELIVERY"): OrderStatus[] {
+  return ["NEW", "CONFIRMED", "PREPARING", fulfillment === "DELIVERY" ? "OUT_FOR_DELIVERY" : "READY_FOR_PICKUP", "COMPLETED"];
+}

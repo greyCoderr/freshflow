@@ -20,6 +20,8 @@ import { Products } from "./pages/Products";
 import { Cart } from "./pages/Cart";
 import { Checkout } from "./pages/Checkout";
 import { OrderPlaced } from "./pages/OrderPlaced";
+import { MyOrders } from "./pages/MyOrders";
+import { OrderDetail } from "./pages/OrderDetail";
 import { Login } from "./pages/Login";
 import { Register } from "./pages/Register";
 import { ChangePassword } from "./pages/ChangePassword";
@@ -55,8 +57,8 @@ createRoot(document.getElementById("root")!).render(
               <Route path="cart" element={auth(<RequirePermission permission="order.place"><Cart /></RequirePermission>)} />
               <Route path="checkout" element={auth(<RequirePermission permission="order.place"><Checkout /></RequirePermission>)} />
               <Route path="checkout/placed/:orderNo" element={auth(<RequirePermission permission="order.view_own"><OrderPlaced /></RequirePermission>)} />
-              <Route path="orders" element={auth(<RequirePermission permission="order.view_own"><NotBuilt title="My Orders" /></RequirePermission>)} />
-              <Route path="orders/:orderNo" element={auth(<RequirePermission permission="order.view_own"><NotBuilt title="Order tracking" /></RequirePermission>)} />
+              <Route path="orders" element={auth(<RequirePermission permission="order.view_own"><MyOrders /></RequirePermission>)} />
+              <Route path="orders/:orderNo" element={auth(<RequirePermission permission="order.view_own"><OrderDetail /></RequirePermission>)} />
               <Route path="concerns" element={auth(<RequirePermission permission="concern.submit"><NotBuilt title="Feedback & Concerns" /></RequirePermission>)} />
               <Route path="account" element={auth(<Account />)} />
               <Route path="*" element={<NotFound />} />
