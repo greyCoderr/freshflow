@@ -30,6 +30,7 @@ import { NotFound } from "./pages/NotFound";
 import { NotBuilt } from "./pages/NotBuilt";
 import { Dashboard } from "./pages/staff/Dashboard";
 import { Users } from "./pages/staff/Users";
+import { StaffOrders } from "./pages/staff/StaffOrders";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -38,7 +39,10 @@ const queryClient = new QueryClient({
   },
 });
 
-const built: Record<string, React.ReactNode> = { "/staff/users": <Users /> };
+const built: Record<string, React.ReactNode> = {
+  "/staff/users": <Users />,
+  "/staff/orders": <StaffOrders />,
+};
 const auth = (el: React.ReactNode) => <RequireAuth>{el}</RequireAuth>;
 
 createRoot(document.getElementById("root")!).render(
