@@ -25,6 +25,8 @@ export async function lockBalances(tx: Tx, productIds: number[]): Promise<Map<nu
 export interface MovementInput {
   productId: number; type: MovementType; quantity: number;
   reference: string; reason: string; actorId: number | null;
+  /** Only for requests that write exactly one movement (Stock In, Adjust): makes a retry return the prior result. */
+  operationKey?: string;
 }
 
 /**
@@ -35,7 +37,7 @@ export interface MovementInput {
 export async function applyMovement(tx: Tx, m: MovementInput) {
   if (!Number.isInteger(m.quantity) || m.quantity <= 0) throw new Error("movement quantity must be a positive integer");
   const e = MOVEMENT_EFFECT[m.type];
-  await tx.stockMovement.create({ data: { productId: m.productId, type: m.type, quantity: m.quantity, reference: m.reference, reason: m.reason, actorId: m.actorId } });
+  const row = await tx.stockMovement.create({ data: { productId: m.productId, type: m.type, quantity: m.quantity, reference: m.reference, reason: m.reason, actorId: m.actorId, operationKey: m.operationKey ?? null } });
   await tx.inventoryBalance.update({
     where: { productId: m.productId },
     data: {
@@ -43,4 +45,5 @@ export async function applyMovement(tx: Tx, m: MovementInput) {
       ...(e.reserved ? { reservedStock: { increment: e.reserved * m.quantity } } : {}),
     },
   });
+  return row;
 }
