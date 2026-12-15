@@ -5,6 +5,7 @@ import "@fontsource/ibm-plex-mono/400.css";
 import "./styles/tokens.css";
 import "./styles/base.css";
 import "./styles/shell.css";
+import "./styles/shop.css";
 import React from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter, Route, Routes } from "react-router-dom";
@@ -16,6 +17,11 @@ import { CustomerLayout } from "./layouts/CustomerLayout";
 import { StaffLayout } from "./layouts/StaffLayout";
 import { STAFF_NAV } from "./layouts/staffNav";
 import { Products } from "./pages/Products";
+import { Cart } from "./pages/Cart";
+import { Checkout } from "./pages/Checkout";
+import { OrderPlaced } from "./pages/OrderPlaced";
+import { MyOrders } from "./pages/MyOrders";
+import { OrderDetail } from "./pages/OrderDetail";
 import { Login } from "./pages/Login";
 import { Register } from "./pages/Register";
 import { ChangePassword } from "./pages/ChangePassword";
@@ -24,6 +30,12 @@ import { NotFound } from "./pages/NotFound";
 import { NotBuilt } from "./pages/NotBuilt";
 import { Dashboard } from "./pages/staff/Dashboard";
 import { Users } from "./pages/staff/Users";
+import { StaffOrders } from "./pages/staff/StaffOrders";
+import { Inventory } from "./pages/staff/Inventory";
+import { Movements } from "./pages/staff/Movements";
+import { Materials } from "./pages/staff/Materials";
+import { Pos } from "./pages/staff/Pos";
+import { Products as StaffProducts } from "./pages/staff/Products";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -32,7 +44,15 @@ const queryClient = new QueryClient({
   },
 });
 
-const built: Record<string, React.ReactNode> = { "/staff/users": <Users /> };
+const built: Record<string, React.ReactNode> = {
+  "/staff/users": <Users />,
+  "/staff/orders": <StaffOrders />,
+  "/staff/inventory": <Inventory />,
+  "/staff/movements": <Movements />,
+  "/staff/materials": <Materials />,
+  "/staff/pos": <Pos />,
+  "/staff/products": <StaffProducts />,
+};
 const auth = (el: React.ReactNode) => <RequireAuth>{el}</RequireAuth>;
 
 createRoot(document.getElementById("root")!).render(
@@ -48,8 +68,11 @@ createRoot(document.getElementById("root")!).render(
             <Route element={<CustomerLayout />}>
               <Route index element={<Products />} />
               <Route path="products" element={<Products />} />
-              <Route path="cart" element={auth(<RequirePermission permission="order.place"><NotBuilt title="Cart" /></RequirePermission>)} />
-              <Route path="orders" element={auth(<RequirePermission permission="order.view_own"><NotBuilt title="My Orders" /></RequirePermission>)} />
+              <Route path="cart" element={auth(<RequirePermission permission="order.place"><Cart /></RequirePermission>)} />
+              <Route path="checkout" element={auth(<RequirePermission permission="order.place"><Checkout /></RequirePermission>)} />
+              <Route path="checkout/placed/:orderNo" element={auth(<RequirePermission permission="order.view_own"><OrderPlaced /></RequirePermission>)} />
+              <Route path="orders" element={auth(<RequirePermission permission="order.view_own"><MyOrders /></RequirePermission>)} />
+              <Route path="orders/:orderNo" element={auth(<RequirePermission permission="order.view_own"><OrderDetail /></RequirePermission>)} />
               <Route path="concerns" element={auth(<RequirePermission permission="concern.submit"><NotBuilt title="Feedback & Concerns" /></RequirePermission>)} />
               <Route path="account" element={auth(<Account />)} />
               <Route path="*" element={<NotFound />} />

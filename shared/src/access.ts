@@ -22,10 +22,14 @@ export const API_GUARDS = [
   { path: "/api/pos", permission: "pos.sell" },
   { path: "/api/inventory", permission: "inventory.view" },
   { path: "/api/movements", permission: "movement.view" },
+  // 0006: raw materials sit with inventory. Changing them needs inventory.stock_in (IN, new material) or inventory.adjust (OUT).
+  { path: "/api/materials", permission: "inventory.view" },
   { path: "/api/staff/concerns", permission: "concern.respond" },
   { path: "/api/members", permission: "member.view" },
   { path: "/api/employees", permission: "employee.view" },
   { path: "/api/reports", permission: "report.view" },
+  // Admin product catalog: add, edit, retire / restore. The public list stays at /api/products.
+  { path: "/api/staff/products", permission: "product.manage" },
   { path: "/api/users", permission: "user.manage" },
   { path: "/api/roles", permission: "role.manage" },
   { path: "/api/audit", permission: "audit.view" },

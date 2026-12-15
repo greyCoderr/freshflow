@@ -22,7 +22,8 @@ export function createApp(env = loadEnv()) {
   app.disable("x-powered-by");
   app.set("trust proxy", 1);
   app.use(pinoHttp({ logger, genReqId: () => randomUUID() }));
-  app.use(helmet());
+  // Product photo links may be https:// (Admin > Products checks the scheme). Everything else keeps helmet's defaults.
+  app.use(helmet({ contentSecurityPolicy: { directives: { "img-src": ["'self'", "data:", "https:"] } } }));
   app.use(express.json({ limit: "100kb" }));
   app.use(cookieParser());
   app.use("/api", rateLimit({ windowMs: 15 * 60_000, limit: 600, standardHeaders: true, legacyHeaders: false }));
@@ -41,7 +42,7 @@ export function createApp(env = loadEnv()) {
 
   const onError: ErrorRequestHandler = (err, req, res, _next) => {
     if (err instanceof ZodError) { res.status(400).json({ error: "Please check the highlighted fields.", code: "validation", fields: err.flatten().fieldErrors }); return; }
-    if (err instanceof HttpError) { res.status(err.status).json({ error: err.message, code: err.code, ...(err.fields ? { fields: err.fields } : {}) }); return; }
+    if (err instanceof HttpError) { res.status(err.status).json({ ...(err.details ?? {}), error: err.message, code: err.code, ...(err.fields ? { fields: err.fields } : {}) }); return; }
     req.log.error({ name: err?.name, code: err?.code }, "unhandled error"); // never log request bodies
     res.status(500).json({ error: "Something went wrong on our side. Please try again." });
   };

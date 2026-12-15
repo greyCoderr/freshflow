@@ -1,11 +1,13 @@
 import { z } from "zod";
 
+export const PH_MOBILE = /^(09|\+639)\d{9}$/;
+
 export const passwordSchema = z.string().min(8, "Use at least 8 characters").max(200);
 export const loginSchema = z.object({ identifier: z.string().trim().min(1).max(120), password: z.string().min(1).max(200) });
 export const registerSchema = z.object({
   fullName: z.string().trim().min(2).max(120),
   email: z.string().trim().toLowerCase().email().max(160),
-  contactNumber: z.string().trim().regex(/^(09|\+639)\d{9}$/, "Use a valid PH mobile number"),
+  contactNumber: z.string().trim().regex(PH_MOBILE, "Use a valid PH mobile number"),
   password: passwordSchema,
 });
 export const changePasswordSchema = z.object({ currentPassword: z.string().min(1).max(200), newPassword: passwordSchema })
@@ -17,18 +19,103 @@ export const createUserSchema = z.object({
   username: z.string().trim().regex(/^[a-zA-Z0-9._-]{3,60}$/, "3 to 60 letters, numbers, dot, dash or underscore").optional(),
   role: z.enum(["SALES", "PLANT_STAFF", "MEMBERSHIP_HR", "ADMIN"]),
 });
-export const quantitySchema = z.number().int().positive().max(1000);
+export const quantitySchema = z.number({ invalid_type_error: "Enter a whole number" }).int("Enter a whole number").positive("Enter at least 1").max(1000, "That is more than we can take in one order");
+/** Add to cart: the quantity is added to what is already in the cart. */
 export const cartLineSchema = z.object({ productId: z.number().int().positive(), quantity: quantitySchema });
+/** Change a cart line: the quantity replaces what is in the cart. Remove a line with DELETE, not quantity 0. */
+export const cartQuantitySchema = z.object({ quantity: quantitySchema });
+/**
+ * Checkout. Unknown keys (prices, totals, status, customerId...) are stripped: the server reads the cart
+ * and current prices itself. `expectedTotalCentavos` is the total the customer saw; if the server's
+ * total differs, the order is refused with `price_changed` so the customer reviews the new total.
+ */
 export const checkoutSchema = z.object({
   operationKey: z.string().uuid(),
-  contactName: z.string().trim().min(2).max(120),
-  contactNumber: z.string().trim().min(7).max(20),
+  contactName: z.string().trim().min(2, "Enter the name for this order").max(120),
+  contactNumber: z.string().trim().regex(PH_MOBILE, "Use a valid PH mobile number, e.g. 09171234567"),
   fulfillment: z.enum(["PICKUP", "DELIVERY"]),
   address: z.string().trim().max(300).optional(),
   note: z.string().trim().max(300).optional(),
+  expectedTotalCentavos: z.number().int().nonnegative(),
 }).refine((v) => v.fulfillment !== "DELIVERY" || !!v.address, { path: ["address"], message: "Address is required for delivery" });
 export type LoginInput = z.infer<typeof loginSchema>;
 export type RegisterInput = z.infer<typeof registerSchema>;
 export type ChangePasswordInput = z.infer<typeof changePasswordSchema>;
 export type CreateUserInput = z.infer<typeof createUserSchema>;
 export type CheckoutInput = z.infer<typeof checkoutSchema>;
+export type CartLineInput = z.infer<typeof cartLineSchema>;
+
+/** Customer cancels their own order (only while NEW). The reason is required and shown to staff. */
+export const cancelOrderSchema = z.object({
+  operationKey: z.string().uuid(),
+  reason: z.string().trim().min(3, "Tell us briefly why you are cancelling").max(300),
+});
+export type CancelOrderInput = z.infer<typeof cancelOrderSchema>;
+
+/** Staff moves an order. Whether `to` is allowed is decided on the server from the current status. */
+export const orderStatusChangeSchema = z.object({
+  operationKey: z.string().uuid(),
+  to: z.enum(["NEW", "CONFIRMED", "PREPARING", "READY_FOR_PICKUP", "OUT_FOR_DELIVERY", "COMPLETED", "REJECTED", "CANCELLED"]),
+  reason: z.string().trim().max(300).optional(),
+});
+export type OrderStatusChangeInput = z.infer<typeof orderStatusChangeSchema>;
+
+/* 0006: inventory. Stock numbers change only through these requests, each written as one movement. */
+const stockQty = z.number({ invalid_type_error: "Enter a whole number" }).int("Enter a whole number").positive("Enter at least 1").max(100_000, "That is more than one entry can record");
+const stockReason = z.string().trim().min(3, "Say why, in a few words").max(300);
+const stockReference = z.string().trim().max(40).optional();
+/** The form must send confirm: true, so a stray request cannot move stock without the confirmation step. */
+const confirmed = z.literal(true, { errorMap: () => ({ message: "Tick the box to confirm" }) });
+export const stockInSchema = z.object({
+  operationKey: z.string().uuid(), productId: z.number().int().positive(), quantity: stockQty,
+  reason: stockReason, reference: stockReference, confirm: confirmed,
+});
+export const stockAdjustSchema = stockInSchema.extend({ direction: z.enum(["IN", "OUT"]) });
+export type StockInInput = z.infer<typeof stockInSchema>;
+export type StockAdjustInput = z.infer<typeof stockAdjustSchema>;
+export const reorderLevelSchema = z.object({ reorderLevel: z.number().int().min(0).max(100_000) });
+
+/** Raw-material quantities have up to 3 decimals (kg, L). Sent as a string or number, kept exact as a string. */
+export const materialQty = z.union([z.string(), z.number()]).transform((v) => String(v).trim())
+  .refine((s) => /^\d{1,9}(\.\d{1,3})?$/.test(s), "Enter a number with up to 3 decimals");
+export const materialCreateSchema = z.object({
+  name: z.string().trim().min(2).max(100), unit: z.string().trim().min(1).max(20),
+  reorderLevel: materialQty.default("0"),
+});
+export const materialMovementSchema = z.object({
+  operationKey: z.string().uuid(), direction: z.enum(["IN", "OUT"]),
+  quantity: materialQty.refine((s) => Number(s) > 0, "Enter more than 0"),
+  reason: stockReason, reference: stockReference,
+});
+export type MaterialMovementInput = z.infer<typeof materialMovementSchema>;
+
+/* 0007: POS. The client sends only products, quantities and the cash handed over; the server prices everything. */
+export const MAX_SALE_LINES = 50;
+export const posSaleSchema = z.object({
+  operationKey: z.string().uuid(),
+  items: z.array(z.object({ productId: z.number().int().positive(), quantity: quantitySchema })).min(1, "Add at least one product").max(MAX_SALE_LINES),
+  /** BFDC-TBD (08 #5): cash only. Integer centavos. */
+  amountPaidCentavos: z.number({ invalid_type_error: "Enter the cash received" }).int().nonnegative().max(100_000_000),
+});
+export type PosSaleInput = z.infer<typeof posSaleSchema>;
+
+/* Admin products (product.manage). Price is integer centavos; orders and sales keep their own snapshots, so editing
+   a price never changes past totals. Stock is NOT set here: a new product starts at 0 and gets stock through Stock In. */
+const optionalText = (max: number) => z.string().trim().max(max).optional().transform((s) => (s ? s : null));
+/** Only https links or a site path such as /images/milk.jpg, so a stored link can never run script. */
+const imageUrl = z.string().trim().max(300).optional()
+  .refine((s) => !s || /^https:\/\/[^\s"'<>]+$/i.test(s) || /^\/[^\s"'<>]*$/.test(s), "Use an https:// link or a path starting with /")
+  .transform((s) => (s ? s : null));
+export const productFieldsSchema = z.object({
+  name: z.string().trim().min(2, "Enter at least 2 characters").max(100),
+  category: z.string().trim().min(2, "Enter a category").max(60),
+  unit: z.string().trim().min(1, "Enter the unit, e.g. 1 L bottle").max(20),
+  description: optionalText(400),
+  imageUrl,
+  priceCentavos: z.number({ invalid_type_error: "Enter a price" }).int().min(1, "Enter a price above ₱0.00").max(10_000_000, "That price is too high"),
+});
+export const productCreateSchema = productFieldsSchema.extend({
+  reorderLevel: z.number().int().min(0).max(100_000).default(0),
+});
+export type ProductFieldsInput = z.infer<typeof productFieldsSchema>;
+export type ProductCreateInput = z.infer<typeof productCreateSchema>;
