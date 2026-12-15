@@ -59,3 +59,32 @@ export const orderStatusChangeSchema = z.object({
   reason: z.string().trim().max(300).optional(),
 });
 export type OrderStatusChangeInput = z.infer<typeof orderStatusChangeSchema>;
+
+/* 0006: inventory. Stock numbers change only through these requests, each written as one movement. */
+const stockQty = z.number({ invalid_type_error: "Enter a whole number" }).int("Enter a whole number").positive("Enter at least 1").max(100_000, "That is more than one entry can record");
+const stockReason = z.string().trim().min(3, "Say why, in a few words").max(300);
+const stockReference = z.string().trim().max(40).optional();
+/** The form must send confirm: true, so a stray request cannot move stock without the confirmation step. */
+const confirmed = z.literal(true, { errorMap: () => ({ message: "Tick the box to confirm" }) });
+export const stockInSchema = z.object({
+  operationKey: z.string().uuid(), productId: z.number().int().positive(), quantity: stockQty,
+  reason: stockReason, reference: stockReference, confirm: confirmed,
+});
+export const stockAdjustSchema = stockInSchema.extend({ direction: z.enum(["IN", "OUT"]) });
+export type StockInInput = z.infer<typeof stockInSchema>;
+export type StockAdjustInput = z.infer<typeof stockAdjustSchema>;
+export const reorderLevelSchema = z.object({ reorderLevel: z.number().int().min(0).max(100_000) });
+
+/** Raw-material quantities have up to 3 decimals (kg, L). Sent as a string or number, kept exact as a string. */
+export const materialQty = z.union([z.string(), z.number()]).transform((v) => String(v).trim())
+  .refine((s) => /^\d{1,9}(\.\d{1,3})?$/.test(s), "Enter a number with up to 3 decimals");
+export const materialCreateSchema = z.object({
+  name: z.string().trim().min(2).max(100), unit: z.string().trim().min(1).max(20),
+  reorderLevel: materialQty.default("0"),
+});
+export const materialMovementSchema = z.object({
+  operationKey: z.string().uuid(), direction: z.enum(["IN", "OUT"]),
+  quantity: materialQty.refine((s) => Number(s) > 0, "Enter more than 0"),
+  reason: stockReason, reference: stockReference,
+});
+export type MaterialMovementInput = z.infer<typeof materialMovementSchema>;

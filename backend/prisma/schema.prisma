@@ -191,6 +191,7 @@ model StockMovement {
   reason    String?      @db.VarChar(300)
   actorId   Int?
   actor     User?        @relation(fields: [actorId], references: [id])
+  operationKey String?   @unique @db.VarChar(40) // 0006: Stock In / Adjust idempotency
   createdAt DateTime     @default(now())
   @@index([productId, createdAt])
   @@index([reference])
@@ -214,9 +215,12 @@ model MaterialMovement {
   direction  String      @db.VarChar(3) // IN | OUT
   quantity   Decimal     @db.Decimal(12, 3)
   reason     String      @db.VarChar(300)
+  reference  String?     @db.VarChar(40)
   actorId    Int?
   actor      User?       @relation(fields: [actorId], references: [id])
+  operationKey String?   @unique @db.VarChar(40) // 0006: idempotency
   createdAt  DateTime    @default(now())
+  @@index([materialId, createdAt])
 }
 
 model Cart {

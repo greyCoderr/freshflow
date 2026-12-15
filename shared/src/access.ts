@@ -22,6 +22,8 @@ export const API_GUARDS = [
   { path: "/api/pos", permission: "pos.sell" },
   { path: "/api/inventory", permission: "inventory.view" },
   { path: "/api/movements", permission: "movement.view" },
+  // 0006: raw materials sit with inventory. Changing them needs inventory.stock_in (IN, new material) or inventory.adjust (OUT).
+  { path: "/api/materials", permission: "inventory.view" },
   { path: "/api/staff/concerns", permission: "concern.respond" },
   { path: "/api/members", permission: "member.view" },
   { path: "/api/employees", permission: "employee.view" },

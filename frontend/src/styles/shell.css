@@ -187,3 +187,33 @@
   .panel-scrim{display:block;position:fixed;inset:0;background:color-mix(in srgb,var(--ink) 35%,transparent);z-index:30}
   .side-panel{position:fixed;top:0;right:0;bottom:0;width:min(480px,100%);max-height:none;background:var(--ivory);z-index:31;padding:0 20px 40px;border-left:1px solid var(--rule)}
 }
+
+/* 0006: inventory, movements, raw materials */
+.small-print{font-size:.875rem;margin:0}
+.strong{font-weight:600}
+.row-btns{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
+.ledger.inv td,.ledger.inv th[scope=row]{vertical-align:middle}
+.jar{display:inline-flex;align-items:center;gap:8px;min-width:120px}
+.jar-track{position:relative;display:block;width:96px;height:6px;border-radius:3px;background:var(--paper);box-shadow:inset 0 0 0 1px var(--rule)}
+.jar-fill{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:var(--pine)}
+.jar-tick{position:absolute;top:-4px;width:2px;height:14px;background:var(--ink-2);transform:translateX(-1px)}
+.jar-low .jar-fill{background:var(--clay)}
+.jar-out .jar-track{background:var(--berry-bg);box-shadow:inset 0 0 0 1px var(--berry)}
+.jar-text{font-size:.8125rem}
+.jar-low .jar-text{color:var(--clay-t)}
+.jar-out .jar-text{color:var(--berry)}
+.dlg-figures{margin:0 0 16px;padding:8px 12px;background:var(--paper);border-radius:var(--r-sm);font-size:.9375rem}
+.radio-row{border:0;padding:0;margin:0 0 16px;display:grid;gap:8px}
+.radio-row legend{font-weight:600;font-size:.9375rem;margin-bottom:6px}
+.radio-row label,.field.check label{display:flex;gap:10px;align-items:flex-start;font-weight:400;min-height:32px}
+.radio-row input,.field.check input{width:20px;height:20px;margin-top:2px;accent-color:var(--pine);flex:none}
+.filter-bar{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:0 16px;align-items:end;padding:16px;margin-bottom:16px;background:var(--paper);border-radius:var(--r-md)}
+.filter-bar .field{margin-bottom:12px}
+.filter-bar .field input{min-height:44px}
+.filter-actions{display:flex;gap:8px;margin-bottom:12px}
+.delta.neg{color:var(--berry)}
+.delta.pos{color:var(--pine)}
+.delta.zero{color:var(--ink-2)}
+.reason-cell{max-width:32ch;font-size:.9375rem}
+.pager{display:flex;align-items:center;justify-content:center;gap:16px;margin-top:16px}
+.section-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}

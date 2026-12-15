@@ -72,3 +72,14 @@ export function reachesDeduction(to: OrderStatus, deductAt: DeductAt): boolean {
 export function orderRoute(fulfillment: "PICKUP" | "DELIVERY"): OrderStatus[] {
   return ["NEW", "CONFIRMED", "PREPARING", fulfillment === "DELIVERY" ? "OUT_FOR_DELIVERY" : "READY_FOR_PICKUP", "COMPLETED"];
 }
+
+export const MOVEMENT_LABELS: Record<MovementType, string> = {
+  STOCK_IN: "Stock In", POS_SALE_OUT: "POS Sale", ORDER_OUT: "Order Out", RESERVATION_RELEASED: "Reservation Released",
+  ADJUSTMENT_IN: "Adjustment In", ADJUSTMENT_OUT: "Adjustment Out", ORDER_RESERVED: "Order Reserved",
+};
+/** Stock level flag (07 §5.7 jar bar): OUT at zero available, LOW at or below the reorder level. */
+export type StockLevel = "OK" | "LOW" | "OUT";
+export function stockLevel(available: number, reorderLevel: number): StockLevel {
+  if (available <= 0) return "OUT";
+  return available <= reorderLevel ? "LOW" : "OK";
+}
