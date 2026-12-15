@@ -88,3 +88,13 @@ export const materialMovementSchema = z.object({
   reason: stockReason, reference: stockReference,
 });
 export type MaterialMovementInput = z.infer<typeof materialMovementSchema>;
+
+/* 0007: POS. The client sends only products, quantities and the cash handed over; the server prices everything. */
+export const MAX_SALE_LINES = 50;
+export const posSaleSchema = z.object({
+  operationKey: z.string().uuid(),
+  items: z.array(z.object({ productId: z.number().int().positive(), quantity: quantitySchema })).min(1, "Add at least one product").max(MAX_SALE_LINES),
+  /** BFDC-TBD (08 #5): cash only. Integer centavos. */
+  amountPaidCentavos: z.number({ invalid_type_error: "Enter the cash received" }).int().nonnegative().max(100_000_000),
+});
+export type PosSaleInput = z.infer<typeof posSaleSchema>;
