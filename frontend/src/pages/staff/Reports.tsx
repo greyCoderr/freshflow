@@ -87,9 +87,9 @@ function SalesReport({ range }: { range: string }) {
   return (
     <State q={q} empty={!q.data?.days.length}>
       {t && <dl className="tiles">
-        <div className="tile"><dt>Counter (POS)</dt><dd className="mono">{formatPeso(t.posCentavos)}</dd><p className="quiet">{t.posCount} {t.posCount === 1 ? "sale" : "sales"}</p></div>
-        <div className="tile"><dt>Online (completed)</dt><dd className="mono">{formatPeso(t.onlineCentavos)}</dd><p className="quiet">{t.onlineCount} {t.onlineCount === 1 ? "order" : "orders"}</p></div>
-        <div className="tile"><dt>All sales</dt><dd className="mono">{formatPeso(t.allCentavos)}</dd><p className="quiet">{t.posCount + t.onlineCount} in total</p></div>
+        <div className="tile"><dt>Counter (POS)</dt><dd className="mono">{formatPeso(t.posCentavos)}</dd><dd className="quiet tile-note">{t.posCount} {t.posCount === 1 ? "sale" : "sales"}</dd></div>
+        <div className="tile"><dt>Online (completed)</dt><dd className="mono">{formatPeso(t.onlineCentavos)}</dd><dd className="quiet tile-note">{t.onlineCount} {t.onlineCount === 1 ? "order" : "orders"}</dd></div>
+        <div className="tile"><dt>All sales</dt><dd className="mono">{formatPeso(t.allCentavos)}</dd><dd className="quiet tile-note">{t.posCount + t.onlineCount} in total</dd></div>
       </dl>}
       <div className="table-scroll" aria-busy={q.isFetching || undefined}>
         <table className="ledger">

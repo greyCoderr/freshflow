@@ -369,3 +369,9 @@ fieldset.field legend{font-weight:600;margin-bottom:6px}
 .ledger tfoot th,.ledger tfoot td{font-weight:600;border-top:2px solid var(--ink)}
 @media print{.tiles{grid-template-columns:repeat(3,1fr)}.tile{padding:6px 8px}.tile dd{font-size:12pt}.chips li{border-color:#999}}
 .dash-grid > *{min-width:0}
+
+/* 0013 polish */
+.tile dd.tile-note{margin:0;font-size:.85rem;color:var(--ink-2)}
+.table-scroll[tabindex]:focus-visible{box-shadow:var(--focus)}
+/* Touch screens: every compact control grows to 44px (WCAG 2.5.5 target size). */
+@media (pointer:coarse){.btn.small,.seg-btn,.input.slim,.icon-btn,.linklike{min-height:44px}.icon-btn{min-width:44px}}

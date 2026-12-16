@@ -43,6 +43,7 @@ import { Employees } from "./pages/staff/Employees";
 import { Roles } from "./pages/staff/Roles";
 import { AuditLog } from "./pages/staff/AuditLog";
 import { Reports } from "./pages/staff/Reports";
+import { ScrollRegions } from "./components/ScrollRegions";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -72,6 +73,7 @@ createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
     <QueryClientProvider client={queryClient}>
       <SessionProvider>
+        <ScrollRegions />
         <BrowserRouter>
           <Routes>
             <Route path="/login" element={<GuestOnly><Login /></GuestOnly>} />

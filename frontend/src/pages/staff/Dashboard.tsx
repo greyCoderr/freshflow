@@ -43,12 +43,12 @@ export function Dashboard() {
           {d && (
             <>
               <dl className="tiles">
-                <div className="tile"><dt>Counter sales (POS)</dt><dd className="mono">{formatPeso(d.sales.pos.totalCentavos)}</dd><p className="quiet">{d.sales.pos.count} {d.sales.pos.count === 1 ? "sale" : "sales"} paid today</p></div>
-                <div className="tile"><dt>Online orders completed</dt><dd className="mono">{formatPeso(d.sales.online.totalCentavos)}</dd><p className="quiet">{d.sales.online.count} completed today</p></div>
+                <div className="tile"><dt>Counter sales (POS)</dt><dd className="mono">{formatPeso(d.sales.pos.totalCentavos)}</dd><dd className="quiet tile-note">{d.sales.pos.count} {d.sales.pos.count === 1 ? "sale" : "sales"} paid today</dd></div>
+                <div className="tile"><dt>Online orders completed</dt><dd className="mono">{formatPeso(d.sales.online.totalCentavos)}</dd><dd className="quiet tile-note">{d.sales.online.count} completed today</dd></div>
                 <div className={`tile${d.waiting.count ? " tile-attention" : ""}`}><dt>Orders waiting</dt><dd className="mono">{d.waiting.count}</dd>
-                  <p className="quiet">{d.waiting.oldestAt ? `Oldest placed ${formatDateTime(d.waiting.oldestAt)}` : "None waiting for a reply"}</p></div>
-                <div className={`tile${d.lowStock.count ? " tile-attention" : ""}`}><dt>Low or out of stock</dt><dd className="mono">{d.lowStock.count}</dd><p className="quiet">{d.lowStock.count === 1 ? "product" : "products"} at or below reorder level</p></div>
-                <div className={`tile${d.openConcerns ? " tile-attention" : ""}`}><dt>Open concerns</dt><dd className="mono">{d.openConcerns}</dd><p className="quiet">Open or in review</p></div>
+                  <dd className="quiet tile-note">{d.waiting.oldestAt ? `Oldest placed ${formatDateTime(d.waiting.oldestAt)}` : "None waiting for a reply"}</dd></div>
+                <div className={`tile${d.lowStock.count ? " tile-attention" : ""}`}><dt>Low or out of stock</dt><dd className="mono">{d.lowStock.count}</dd><dd className="quiet tile-note">{d.lowStock.count === 1 ? "product" : "products"} at or below reorder level</dd></div>
+                <div className={`tile${d.openConcerns ? " tile-attention" : ""}`}><dt>Open concerns</dt><dd className="mono">{d.openConcerns}</dd><dd className="quiet tile-note">Open or in review</dd></div>
               </dl>
               <p className="quiet small-note">Sales count POS sales when paid and online orders when completed. Figures refresh every minute.</p>
               <div className="dash-grid">
@@ -59,7 +59,7 @@ export function Dashboard() {
                       <li key={st} className="leader"><span>{ORDER_STATUS_LABELS[st]}</span><span className="mono">{d.activeOrders[st]}</span></li>
                     ))}
                   </ul>
-                  {s.can("order.manage") && <Link to="/staff/orders">Open Orders</Link>}
+                  {s.can("order.manage") && <Link className="btn ghost small" to="/staff/orders">Open Orders</Link>}
                 </section>
                 <section aria-labelledby="low-h">
                   <h3 id="low-h">Low stock</h3>
@@ -70,7 +70,7 @@ export function Dashboard() {
                       ))}
                     </ul>
                   )}
-                  {s.can("inventory.view") && <Link to="/staff/inventory">Open Inventory</Link>}
+                  {s.can("inventory.view") && <Link className="btn ghost small" to="/staff/inventory">Open Inventory</Link>}
                 </section>
                 {d.recentOrders && (
                   <section aria-labelledby="recent-h" className="dash-wide">
