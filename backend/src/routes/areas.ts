@@ -11,6 +11,8 @@ import { movementRoutes } from "./movements.js";
 import { materialRoutes } from "./materials.js";
 import { posRoutes } from "./pos.js";
 import { staffProductRoutes } from "./staff-products.js";
+import { concernRoutes } from "./concerns.js";
+import { staffConcernRoutes } from "./staff-concerns.js";
 
 /** Areas not built yet still sit behind their permission guard, so access rules are fixed (and tested) now. */
 const notBuilt = Router().use((_req, res) => { res.status(501).json({ error: "This section is not available yet.", code: "not_built" }); });
@@ -26,6 +28,8 @@ export function mountGuardedAreas(app: Express, env: Env) {
     "/api/materials": materialRoutes(),
     "/api/pos": posRoutes(),
     "/api/staff/products": staffProductRoutes(),
+    "/api/concerns": concernRoutes(),
+    "/api/staff/concerns": staffConcernRoutes(),
   };
   for (const g of API_GUARDS) app.use(g.path, requirePermission(g.permission), built[g.path] ?? notBuilt);
 }

@@ -275,3 +275,19 @@
 .ledger th[scope=row] .linklike.mono{white-space:nowrap}
 .pos-change.waiting{font-size:.9375rem;font-weight:400;color:var(--ink-2)}
 .orders-ws.has-panel{grid-template-columns:minmax(0,1fr) 400px}
+
+/* 0008 feedback and concerns: a plain conversation list (no chat bubbles), customer and staff share it */
+.head-row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.choice-row{display:grid;gap:10px}
+fieldset.field{border:0;padding:0;margin:0}
+fieldset.field legend{font-weight:600;margin-bottom:6px}
+.concern-form{display:grid;gap:14px;max-width:44rem;margin-bottom:28px}
+.thread{list-style:none;margin:16px 0;padding:0;display:grid;gap:12px}
+.thread-msg{border:1px solid var(--rule);border-radius:var(--r-sm);padding:12px 14px;background:var(--surface)}
+.thread-msg.theirs{border-left:3px solid var(--pine)}
+.thread-msg.mine{background:color-mix(in srgb,var(--sage) 35%,var(--surface))}
+.thread-meta{margin:0 0 4px;font-size:.875rem;color:var(--ink-2)}
+.thread-body{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.reply-box{display:grid;gap:10px;max-width:44rem}
+.concern .track-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.reply-box .btn,.concern-form .row-actions .btn{justify-self:start}

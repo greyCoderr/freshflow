@@ -89,6 +89,7 @@ export function OrderDetail() {
               <p className="hint">Possible only while the order is {ORDER_STATUS_LABELS.NEW}.</p>
             </div>
           )}
+          <p className="hint"><Link to={`/concerns?order=${o.orderNo}`}>Report a problem or send feedback about this order</Link></p>
         </section>
         <ReceiptSlip title="Receipt" className="track-slip"
           meta={<span>{units} {units === 1 ? "item" : "items"} · {o.contactName} · {o.contactNumber}</span>}

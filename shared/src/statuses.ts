@@ -28,6 +28,9 @@ const CONCERN_NEXT: Record<ConcernStatus, readonly ConcernStatus[]> = {
 export function canMoveConcern(from: ConcernStatus, to: ConcernStatus): boolean {
   return CONCERN_NEXT[from].includes(to);
 }
+export function nextConcernStatuses(from: ConcernStatus): ConcernStatus[] { return [...CONCERN_NEXT[from]]; }
+export const CONCERN_STATUS_LABELS: Record<ConcernStatus, string> = { OPEN: "Open", IN_REVIEW: "In Review", RESPONDED: "Responded", RESOLVED: "Resolved" };
+export const CONCERN_KIND_LABELS = { FEEDBACK: "Feedback", CONCERN: "Concern" } as const;
 
 export const MOVEMENT_TYPES = ["STOCK_IN","POS_SALE_OUT","ORDER_OUT","RESERVATION_RELEASED","ADJUSTMENT_IN","ADJUSTMENT_OUT","ORDER_RESERVED"] as const;
 export type MovementType = (typeof MOVEMENT_TYPES)[number];

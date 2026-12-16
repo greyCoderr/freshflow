@@ -36,6 +36,8 @@ import { Movements } from "./pages/staff/Movements";
 import { Materials } from "./pages/staff/Materials";
 import { Pos } from "./pages/staff/Pos";
 import { Products as StaffProducts } from "./pages/staff/Products";
+import { StaffConcerns } from "./pages/staff/StaffConcerns";
+import { Concerns, ConcernDetail } from "./pages/Concerns";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -52,6 +54,7 @@ const built: Record<string, React.ReactNode> = {
   "/staff/materials": <Materials />,
   "/staff/pos": <Pos />,
   "/staff/products": <StaffProducts />,
+  "/staff/concerns": <StaffConcerns />,
 };
 const auth = (el: React.ReactNode) => <RequireAuth>{el}</RequireAuth>;
 
@@ -73,7 +76,8 @@ createRoot(document.getElementById("root")!).render(
               <Route path="checkout/placed/:orderNo" element={auth(<RequirePermission permission="order.view_own"><OrderPlaced /></RequirePermission>)} />
               <Route path="orders" element={auth(<RequirePermission permission="order.view_own"><MyOrders /></RequirePermission>)} />
               <Route path="orders/:orderNo" element={auth(<RequirePermission permission="order.view_own"><OrderDetail /></RequirePermission>)} />
-              <Route path="concerns" element={auth(<RequirePermission permission="concern.submit"><NotBuilt title="Feedback & Concerns" /></RequirePermission>)} />
+              <Route path="concerns" element={auth(<RequirePermission permission="concern.submit"><Concerns /></RequirePermission>)} />
+              <Route path="concerns/:id" element={auth(<RequirePermission permission="concern.submit"><ConcernDetail /></RequirePermission>)} />
               <Route path="account" element={auth(<Account />)} />
               <Route path="*" element={<NotFound />} />
             </Route>

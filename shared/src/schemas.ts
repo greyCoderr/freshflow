@@ -119,3 +119,21 @@ export const productCreateSchema = productFieldsSchema.extend({
 });
 export type ProductFieldsInput = z.infer<typeof productFieldsSchema>;
 export type ProductCreateInput = z.infer<typeof productCreateSchema>;
+
+/* 0008: feedback and concerns. Customers send their own; staff with concern.respond answer. */
+const concernMessage = z.string().trim().min(5, "Write at least a few words").max(2000, "Keep it under 2,000 characters");
+export const concernCreateSchema = z.object({
+  operationKey: z.string().uuid(),
+  kind: z.enum(["FEEDBACK", "CONCERN"], { errorMap: () => ({ message: "Choose Feedback or Concern" }) }),
+  subject: z.string().trim().min(3, "Enter a short subject").max(120),
+  message: concernMessage,
+  /** Optional: one of the customer's OWN orders. Checked on the server. */
+  orderNo: z.string().trim().regex(/^FF-\d{6}-[2-9A-Z]{5}$/, "Choose one of your orders").optional().or(z.literal("").transform(() => undefined)),
+});
+export const concernReplySchema = z.object({ operationKey: z.string().uuid(), message: concernMessage });
+export const concernRespondSchema = z.object({ operationKey: z.string().uuid(), message: concernMessage });
+/** Responded is reached only by sending a response; this moves to In Review or Resolved. */
+export const concernStatusSchema = z.object({
+  operationKey: z.string().uuid(), to: z.enum(["IN_REVIEW", "RESOLVED"]), note: z.string().trim().max(300).optional(),
+});
+export type ConcernCreateInput = z.infer<typeof concernCreateSchema>;

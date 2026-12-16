@@ -326,6 +326,8 @@ model FeedbackConcern {
   createdAt  DateTime      @default(now())
   updatedAt  DateTime      @updatedAt
   responses  ConcernResponse[]
+  history    ConcernStatusHistory[] // 0008
+  @@index([status, createdAt])
 }
 model ConcernResponse {
   id         Int             @id @default(autoincrement())
@@ -334,7 +336,23 @@ model ConcernResponse {
   authorId   Int
   authorRole String          @db.VarChar(40)
   message    String          @db.Text
+  operationKey String?       @unique @db.VarChar(40) // 0008: respond / clarification idempotency
   createdAt  DateTime        @default(now())
+  @@index([concernId, createdAt])
+}
+/// 0008: every concern status change, append-only. operationKey makes a repeated request return the first result.
+model ConcernStatusHistory {
+  id           Int              @id @default(autoincrement())
+  concernId    Int
+  concern      FeedbackConcern  @relation(fields: [concernId], references: [id])
+  fromStatus   ConcernStatus?
+  toStatus     ConcernStatus
+  note         String?          @db.VarChar(300)
+  actorId      Int?
+  actorRole    String?          @db.VarChar(40)
+  operationKey String?          @unique @db.VarChar(40)
+  createdAt    DateTime         @default(now())
+  @@index([concernId, createdAt])
 }
 
 model Notification {
