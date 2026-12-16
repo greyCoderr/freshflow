@@ -261,7 +261,8 @@
 
 /* print: only the sale summary (07 §5.4 "the same component prints") */
 @media print{
-  body *{visibility:hidden}
+  /* POS receipt: only when a .print-only slip is on the page (0009: scoped so list and profile printing works) */
+  body:has(.print-only) *{visibility:hidden}
   .print-only,.print-only *{visibility:visible}
   .print-only{display:block;position:absolute;left:0;top:0;width:72mm;font-family:var(--font-body);color:#000;font-size:11pt}
   .print-summary table{width:100%;border-collapse:collapse;margin:8px 0}
@@ -291,3 +292,26 @@ fieldset.field legend{font-weight:600;margin-bottom:6px}
 .reply-box{display:grid;gap:10px;max-width:44rem}
 .concern .track-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}
 .reply-box .btn,.concern-form .row-actions .btn{justify-self:start}
+
+/* 0009+ printable lists and profiles: hide the app chrome, keep the data */
+.print-head{display:none}
+@media print{
+  body:not(:has(.print-only)) .print-head{display:block;margin:0 0 10px;border-bottom:1px solid #000;padding-bottom:6px}
+  .ph-org{margin:0;font-size:9pt}.ph-title{margin:0;font-family:var(--font-display);font-size:15pt}.ph-sub{margin:0;font-size:9pt}
+  body:has(.print-head) .page-head{display:none!important}
+  .filters,.page-head > div,.panel-actions,.reply-box,.panel-scrim,.icon-btn,.seg,.no-print,.drawer,.sheet-btn{display:none!important}
+  .orders-ws.has-panel{display:block}
+  .orders-ws.has-panel .orders-main{display:none}
+  .side-panel{position:static!important;border:0;max-height:none;overflow:visible;width:auto;padding:0}
+  .table-scroll{overflow:visible;border:0}
+  .ledger th{position:static;background:#eee}
+  .ledger td,.ledger th{padding:4px 6px;font-size:9.5pt}
+  .staff{display:block!important}.staff-main{margin:0!important;padding:0!important}.staff-bar,.skip,.scrim{display:none!important}
+  a{color:#000;text-decoration:none}
+}
+
+/* 0009 membership */
+.input.slim{min-height:40px;padding:6px 12px;width:auto}
+.table-foot{margin-top:8px;font-size:.9rem}
+.mem-form{display:grid;gap:4px;max-width:520px}
+.mem-form .btn{margin-top:8px}

@@ -38,6 +38,7 @@ import { Pos } from "./pages/staff/Pos";
 import { Products as StaffProducts } from "./pages/staff/Products";
 import { StaffConcerns } from "./pages/staff/StaffConcerns";
 import { Concerns, ConcernDetail } from "./pages/Concerns";
+import { Members } from "./pages/staff/Members";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -55,6 +56,7 @@ const built: Record<string, React.ReactNode> = {
   "/staff/pos": <Pos />,
   "/staff/products": <StaffProducts />,
   "/staff/concerns": <StaffConcerns />,
+  "/staff/members": <Members />,
 };
 const auth = (el: React.ReactNode) => <RequireAuth>{el}</RequireAuth>;
 

@@ -126,8 +126,19 @@ model Member {
   membershipType   String       @db.VarChar(40)   // e.g. Farmer-Member, Cooperative, Associate
   membershipDate   DateTime     @db.Date
   status           MemberStatus @default(PENDING)
+  statusReason     String?      @db.VarChar(300) // 0009: why it was marked Inactive (shown to the applicant)
+  operationKey     String?      @unique @db.VarChar(40) // 0009: register / apply idempotency
   createdAt        DateTime     @default(now())
   updatedAt        DateTime     @updatedAt
+  @@index([status])
+  @@index([fullName])
+}
+
+/// 0009: gap-free, collision-safe running numbers (member and employee numbers). The row is locked FOR UPDATE
+/// inside the creating transaction, so two registrations at once get different numbers.
+model NumberSequence {
+  key   String @id @db.VarChar(40)
+  value Int    @default(0)
 }
 
 // Human Resources (paper Obj. 4). Personal data: limited to MEMBERSHIP_HR and ADMIN (RA 10173).

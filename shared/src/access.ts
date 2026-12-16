@@ -26,6 +26,8 @@ export const API_GUARDS = [
   { path: "/api/materials", permission: "inventory.view" },
   { path: "/api/staff/concerns", permission: "concern.respond" },
   { path: "/api/members", permission: "member.view" },
+  // 0009: a customer's own membership application (self-service; the service also requires a customer profile).
+  { path: "/api/membership", permission: "order.place" },
   { path: "/api/employees", permission: "employee.view" },
   { path: "/api/reports", permission: "report.view" },
   // Admin product catalog: add, edit, retire / restore. The public list stays at /api/products.

@@ -137,3 +137,28 @@ export const concernStatusSchema = z.object({
   operationKey: z.string().uuid(), to: z.enum(["IN_REVIEW", "RESOLVED"]), note: z.string().trim().max(300).optional(),
 });
 export type ConcernCreateInput = z.infer<typeof concernCreateSchema>;
+
+/* 0009: membership profiling (docs/09). BFDC-TBD (08 #9): types confirmed as Farmer-Member, Cooperative, Associate. */
+export const MEMBERSHIP_TYPES = ["Farmer-Member", "Cooperative", "Associate"] as const;
+export const MEMBER_STATUSES = ["PENDING", "ACTIVE", "INACTIVE"] as const;
+export type MemberStatus = (typeof MEMBER_STATUSES)[number];
+export const MEMBER_STATUS_LABELS: Record<MemberStatus, string> = { PENDING: "Pending", ACTIVE: "Active", INACTIVE: "Inactive" };
+const personName = z.string().trim().min(2, "Enter the full name").max(120);
+const phPhone = z.string().trim().regex(PH_MOBILE, "Use a valid PH mobile number, e.g. 09171234567");
+const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Use a date like 2026-12-16").refine((s) => !Number.isNaN(Date.parse(s)), "Not a real date");
+export const memberFieldsSchema = z.object({
+  fullName: personName,
+  address: z.string().trim().max(300).optional().transform((s) => s || null),
+  contactNumber: phPhone.optional().or(z.literal("").transform(() => undefined)).transform((s) => s ?? null),
+  membershipType: z.enum(MEMBERSHIP_TYPES, { errorMap: () => ({ message: "Choose a membership type" }) }),
+});
+export const memberCreateSchema = memberFieldsSchema.extend({
+  operationKey: z.string().uuid(),
+  membershipDate: isoDate.optional(),
+  /** The form shows possible duplicates (same name and contact number) and sends true once the user confirms. */
+  confirmDuplicate: z.boolean().optional(),
+});
+export const memberUpdateSchema = memberFieldsSchema.extend({ membershipDate: isoDate });
+export const memberApplySchema = memberFieldsSchema.extend({ operationKey: z.string().uuid(), address: z.string().trim().min(5, "Enter your address").max(300), contactNumber: phPhone });
+export const memberStatusSchema = z.object({ to: z.enum(["ACTIVE", "INACTIVE"]), reason: z.string().trim().max(300).optional() });
+export { isoDate, phPhone };
