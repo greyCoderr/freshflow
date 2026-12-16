@@ -43,3 +43,24 @@ export const isStaffRole = (role: RoleName) => role !== "CUSTOMER";
 export function homePathFor(role: RoleName): string {
   return isStaffRole(role) ? "/staff" : "/";
 }
+
+/** 0011: permissions as the Roles screen shows them, grouped by area, in plain words. */
+export const PERMISSION_GROUPS: readonly { area: string; items: readonly { code: Permission; label: string }[] }[] = [
+  { area: "Customer self-service", items: [
+    { code: "order.place", label: "Order products online" }, { code: "order.view_own", label: "See own orders" }, { code: "concern.submit", label: "Send feedback and concerns" }] },
+  { area: "Selling", items: [
+    { code: "order.manage", label: "Handle online orders" }, { code: "order.cancel_late", label: "Cancel confirmed orders" },
+    { code: "pos.sell", label: "Sell at the counter (POS)" }, { code: "concern.respond", label: "Answer feedback and concerns" }] },
+  { area: "Stock", items: [
+    { code: "inventory.view", label: "See inventory and raw materials" }, { code: "inventory.stock_in", label: "Record stock in" },
+    { code: "inventory.adjust", label: "Adjust stock (spoilage, counts)" }, { code: "movement.view", label: "See stock movements" },
+    { code: "product.manage", label: "Add and edit products and prices" }] },
+  { area: "People (personal data)", items: [
+    { code: "member.view", label: "See members" }, { code: "member.manage", label: "Register and change members" },
+    { code: "employee.view", label: "See employees and HR records" }, { code: "employee.manage", label: "Add employees and HR records" }] },
+  { area: "Office", items: [
+    { code: "report.view", label: "See dashboard figures and reports" }, { code: "user.manage", label: "Manage user accounts" },
+    { code: "role.manage", label: "Change role permissions" }, { code: "audit.view", label: "Read the audit log" }] },
+];
+/** Customer self-service permissions need a customer profile, so only the CUSTOMER role may hold them (and it may hold nothing else). */
+export const CUSTOMER_ONLY_PERMISSIONS: readonly Permission[] = ["order.place", "order.view_own", "concern.submit"];

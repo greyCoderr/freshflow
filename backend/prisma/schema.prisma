@@ -397,6 +397,7 @@ model AuditLog {
   requestId  String?  @db.VarChar(40)
   createdAt  DateTime @default(now())
   @@index([targetType, targetId])
+  @@index([action])
   @@index([createdAt])
 }
 model Setting {

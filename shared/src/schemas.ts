@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { PERMISSIONS } from "./roles.js";
 
 export const PH_MOBILE = /^(09|\+639)\d{9}$/;
 
@@ -185,4 +186,16 @@ export const hrRecordCreateSchema = z.object({
   recordType: z.enum(HR_RECORD_TYPES, { errorMap: () => ({ message: "Choose a record type" }) }),
   description: z.string().trim().min(3, "Describe the record").max(4000),
   recordDate: isoDate,
+});
+
+/* 0011: admin area. */
+export const userRoleChangeSchema = z.object({ role: z.enum(["SALES", "PLANT_STAFF", "MEMBERSHIP_HR", "ADMIN"], { errorMap: () => ({ message: "Choose a staff role" }) }) });
+export const rolePermissionsSchema = z.object({ permissions: z.array(z.enum(PERMISSIONS)).max(PERMISSIONS.length) });
+export const auditQuerySchema = z.object({
+  actorId: z.coerce.number().int().positive().optional(),
+  action: z.string().max(60).optional(),
+  targetType: z.string().max(40).optional(),
+  targetId: z.string().max(40).optional(),
+  from: isoDate.optional(), to: isoDate.optional(),
+  before: z.coerce.number().int().positive().optional(),
 });
