@@ -199,3 +199,8 @@ export const auditQuerySchema = z.object({
   from: isoDate.optional(), to: isoDate.optional(),
   before: z.coerce.number().int().positive().optional(),
 });
+
+/* 0012: reports. Inclusive Philippine dates; at most 366 days per report. */
+export const reportRangeSchema = z.object({ from: isoDate, to: isoDate })
+  .refine((r) => r.from <= r.to, { message: "The start date must be on or before the end date", path: ["to"] })
+  .refine((r) => (Date.parse(r.to) - Date.parse(r.from)) / 86_400_000 <= 366, { message: "Choose at most one year", path: ["to"] });

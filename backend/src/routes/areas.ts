@@ -17,6 +17,7 @@ import { memberRoutes, membershipRoutes } from "./members.js";
 import { employeeRoutes } from "./employees.js";
 import { roleRoutes } from "./roles.js";
 import { auditRoutes } from "./audit.js";
+import { reportRoutes } from "./reports.js";
 
 /** Areas not built yet still sit behind their permission guard, so access rules are fixed (and tested) now. */
 const notBuilt = Router().use((_req, res) => { res.status(501).json({ error: "This section is not available yet.", code: "not_built" }); });
@@ -39,6 +40,7 @@ export function mountGuardedAreas(app: Express, env: Env) {
     "/api/employees": employeeRoutes(),
     "/api/roles": roleRoutes(),
     "/api/audit": auditRoutes(),
+    "/api/reports": reportRoutes(),
   };
   for (const g of API_GUARDS) app.use(g.path, requirePermission(g.permission), built[g.path] ?? notBuilt);
 }
