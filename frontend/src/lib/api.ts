@@ -27,7 +27,4 @@ export async function api<T>(path: string, init?: RequestInit): Promise<T> {
 
 export const post = <T>(path: string, data?: unknown) => api<T>(path, { method: "POST", body: data === undefined ? undefined : JSON.stringify(data) });
 
-/** Only same-site paths are accepted as a post-login destination (no open redirects). */
-export function safeNext(next: string | null): string | null {
-  return next && next.startsWith("/") && !next.startsWith("//") && !next.startsWith("/login") ? next : null;
-}
+export { safeNextPath as safeNext } from "@freshflow/shared";

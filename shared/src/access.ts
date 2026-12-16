@@ -64,3 +64,13 @@ export const PERMISSION_GROUPS: readonly { area: string; items: readonly { code:
 ];
 /** Customer self-service permissions need a customer profile, so only the CUSTOMER role may hold them (and it may hold nothing else). */
 export const CUSTOMER_ONLY_PERMISSIONS: readonly Permission[] = ["order.place", "order.view_own", "concern.submit"];
+
+/**
+ * Only same-site paths are accepted as a post-login destination (no open redirects).
+ * Browsers read "/\host" and paths with tabs/newlines as "//host", so backslashes and control characters are refused too.
+ */
+export function safeNextPath(next: string | null | undefined): string | null {
+  if (!next || !next.startsWith("/") || next.startsWith("//") || next.startsWith("/login")) return null;
+  if (/[\\\u0000-\u001f\u007f]/.test(next)) return null;
+  return next;
+}

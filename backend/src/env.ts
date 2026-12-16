@@ -17,11 +17,20 @@ const schema = z.object({
   ORDER_EXPIRY_JOB: z.enum(["on", "off"]).default("on"),
 });
 // A missing NODE_ENV is treated as production: never fall back to dev secrets silently.
+/** Values shipped in .env.example and the docs. Never acceptable in production. */
+const SAMPLE_VALUES = new Set(["FreshFlow2026!", "Admin2026!", "Demo-Pass-2026"]);
 export type Env = z.infer<typeof schema>;
 export function loadEnv(src: NodeJS.ProcessEnv = process.env): Env {
   const parsed = schema.safeParse({ ...src, NODE_ENV: src.NODE_ENV || "production" });
   if (!parsed.success) throw new Error("Invalid environment: " + parsed.error.issues.map((i) => i.path.join(".")).join(", "));
-  if (parsed.data.NODE_ENV === "production" && !parsed.data.COOKIE_SECURE) throw new Error("COOKIE_SECURE must be true in production");
-  if (parsed.data.NODE_ENV === "production" && !src.DEFAULT_PASSWORD) throw new Error("DEFAULT_PASSWORD must be set in production");
+  if (parsed.data.NODE_ENV === "production") {
+    // 0014: production refuses the sample values from .env.example, so a copied file cannot go live as is.
+    const problems: string[] = [];
+    if (!parsed.data.COOKIE_SECURE) problems.push("COOKIE_SECURE must be true in production");
+    if (!src.DEFAULT_PASSWORD) problems.push("DEFAULT_PASSWORD must be set in production");
+    else if (SAMPLE_VALUES.has(src.DEFAULT_PASSWORD) || src.DEFAULT_PASSWORD.length < 10) problems.push("DEFAULT_PASSWORD must be your own value, at least 10 characters (not the sample)");
+    if (/change-?me|dev-only|example|secret-here/i.test(parsed.data.JWT_SECRET) || new Set(parsed.data.JWT_SECRET).size < 12) problems.push("JWT_SECRET must be a long random value (not the sample)");
+    if (problems.length) throw new Error(problems.join("; "));
+  }
   return parsed.data;
 }

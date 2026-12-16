@@ -4,11 +4,17 @@ import { seedRolesAndPermissions } from "../src/lib/access-seed.js";
 
 const prisma = new PrismaClient();
 async function main() {
+  // 0014: in production the first admin password must come from ADMIN_PASSWORD (not the sample), and it must be changed at first sign-in.
+  const production = (process.env.NODE_ENV || "production") === "production";
+  const pw = process.env.ADMIN_PASSWORD ?? (production ? "" : "Admin2026!");
+  if (production && (pw.length < 10 || ["Admin2026!", "FreshFlow2026!", "Demo-Pass-2026"].includes(pw))) {
+    throw new Error("Set ADMIN_PASSWORD in .env to your own value (10+ characters) before seeding a production database.");
+  }
   await seedRolesAndPermissions(prisma);
   const admin = await prisma.role.findUniqueOrThrow({ where: { name: "ADMIN" } });
-  const pw = process.env.ADMIN_PASSWORD ?? "Admin2026!";
   await prisma.user.upsert({ where: { email: "admin@freshflow.local" }, update: {},
-    create: { roleId: admin.id, fullName: "System Administrator", email: "admin@freshflow.local", username: process.env.ADMIN_USERNAME ?? "admin", passwordHash: await bcrypt.hash(pw, 10) } });
+    create: { roleId: admin.id, fullName: "System Administrator", email: "admin@freshflow.local", username: process.env.ADMIN_USERNAME ?? "admin",
+      passwordHash: await bcrypt.hash(pw, 10), mustChangePassword: production } });
 
   // PLACEHOLDER catalog. Final products, units, prices, reorder levels = BFDC confirmation required.
   const items = [

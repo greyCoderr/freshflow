@@ -22,7 +22,9 @@
     "start": "node --env-file-if-exists=.env backend/dist/server.js",
     "predev": "npm run build -w @freshflow/shared && npm run prisma:generate -w @freshflow/backend",
     "postinstall": "npm run build -w @freshflow/shared",
-    "test:db": "npm run build -w @freshflow/shared && vitest run --project db"
+    "test:db": "npm run build -w @freshflow/shared && vitest run --project db",
+    "db:deploy": "npm run db:deploy -w @freshflow/backend",
+    "smoke": "node scripts/smoke.mjs"
   },
   "devDependencies": {
     "concurrently": "^9.1.0",
