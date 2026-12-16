@@ -162,3 +162,27 @@ export const memberUpdateSchema = memberFieldsSchema.extend({ membershipDate: is
 export const memberApplySchema = memberFieldsSchema.extend({ operationKey: z.string().uuid(), address: z.string().trim().min(5, "Enter your address").max(300), contactNumber: phPhone });
 export const memberStatusSchema = z.object({ to: z.enum(["ACTIVE", "INACTIVE"]), reason: z.string().trim().max(300).optional() });
 export { isoDate, phPhone };
+
+/* 0010: human resources (docs/09). BFDC-TBD (08 #10): record types and departments to confirm with BFDC. */
+export const EMPLOYMENT_STATUSES = ["ACTIVE", "ON_LEAVE", "RESIGNED", "TERMINATED"] as const;
+export type EmploymentStatus = (typeof EMPLOYMENT_STATUSES)[number];
+export const EMPLOYMENT_STATUS_LABELS: Record<EmploymentStatus, string> = { ACTIVE: "Active", ON_LEAVE: "On leave", RESIGNED: "Resigned", TERMINATED: "Terminated" };
+export const HR_RECORD_TYPES = ["Memo", "Leave", "Training", "Evaluation", "Other"] as const;
+export const employeeFieldsSchema = z.object({
+  fullName: personName,
+  position: z.string().trim().min(2, "Enter the position").max(80),
+  department: z.string().trim().min(2, "Enter the department").max(80),
+  contactNumber: phPhone.optional().or(z.literal("").transform(() => undefined)).transform((s) => s ?? null),
+  dateHired: isoDate,
+  /** Optional link to a staff login (one employee per account). null clears it. */
+  userId: z.number().int().positive().nullable().optional(),
+});
+export const employeeCreateSchema = employeeFieldsSchema.extend({ operationKey: z.string().uuid() });
+export const employeeUpdateSchema = employeeFieldsSchema;
+export const employeeStatusSchema = z.object({ to: z.enum(EMPLOYMENT_STATUSES), reason: z.string().trim().max(300).optional() });
+export const hrRecordCreateSchema = z.object({
+  operationKey: z.string().uuid(),
+  recordType: z.enum(HR_RECORD_TYPES, { errorMap: () => ({ message: "Choose a record type" }) }),
+  description: z.string().trim().min(3, "Describe the record").max(4000),
+  recordDate: isoDate,
+});

@@ -298,7 +298,7 @@ fieldset.field legend{font-weight:600;margin-bottom:6px}
 @media print{
   body:not(:has(.print-only)) .print-head{display:block;margin:0 0 10px;border-bottom:1px solid #000;padding-bottom:6px}
   .ph-org{margin:0;font-size:9pt}.ph-title{margin:0;font-family:var(--font-display);font-size:15pt}.ph-sub{margin:0;font-size:9pt}
-  body:has(.print-head) .page-head{display:none!important}
+  body:has(.print-head) .page-head,body:has(.print-head) .panel-head,body:has(.print-head) .notice{display:none!important}
   .filters,.page-head > div,.panel-actions,.reply-box,.panel-scrim,.icon-btn,.seg,.no-print,.drawer,.sheet-btn{display:none!important}
   .orders-ws.has-panel{display:block}
   .orders-ws.has-panel .orders-main{display:none}
@@ -315,3 +315,10 @@ fieldset.field legend{font-weight:600;margin-bottom:6px}
 .table-foot{margin-top:8px;font-size:.9rem}
 .mem-form{display:grid;gap:4px;max-width:520px}
 .mem-form .btn{margin-top:8px}
+
+/* 0010 HR records */
+.hr-records{list-style:none;margin:0 0 8px;padding:0}
+.hr-records li{padding:10px 0;border-bottom:1px solid var(--rule)}
+.hr-rec-head{margin:0;display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.hr-rec-body{margin:4px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.hr-rec-by{margin:0;font-size:.85rem}

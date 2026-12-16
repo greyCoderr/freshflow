@@ -101,6 +101,7 @@ model User {
   materialMovements   MaterialMovement[]
   notifications       Notification[]
   auditLogs           AuditLog[]
+  hrRecordsWritten    HrRecord[] @relation("HrRecordAuthor")
 }
 
 model Customer {
@@ -153,17 +154,25 @@ model Employee {
   contactNumber    String?          @db.VarChar(20)
   dateHired        DateTime         @db.Date
   employmentStatus EmploymentStatus @default(ACTIVE)
+  statusReason     String?          @db.VarChar(300)
+  operationKey     String?          @unique @db.VarChar(36)
   createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @default(now()) @updatedAt
   records          HrRecord[]
+  @@index([employmentStatus])
+  @@index([fullName])
 }
+/// Append-only: no update or delete path exists. A correction is a new record.
 model HrRecord {
   id         Int      @id @default(autoincrement())
   employeeId Int
   employee   Employee @relation(fields: [employeeId], references: [id])
-  recordType String   @db.VarChar(60)  // e.g. Memo, Leave, Training, Evaluation
+  recordType String   @db.VarChar(60)  // HR_RECORD_TYPES in shared (BFDC-TBD)
   description String  @db.Text
   recordDate DateTime @db.Date
   createdById Int
+  createdBy  User     @relation("HrRecordAuthor", fields: [createdById], references: [id])
+  operationKey String? @unique @db.VarChar(36)
   createdAt  DateTime @default(now())
   @@index([employeeId])
 }
