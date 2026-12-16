@@ -1,4 +1,6 @@
 import { Router } from "express";
+import rateLimit from "express-rate-limit";
+import type { Env } from "../env.js";
 import { z } from "zod";
 import { cancelOrderSchema, checkoutSchema } from "@freshflow/shared";
 import { requirePermission } from "../middleware/auth.js";
@@ -11,12 +13,18 @@ import { moveOrder } from "../services/orders.js";
 const orderNoParam = z.object({ orderNo: z.string().regex(/^FF-\d{6}-[2-9A-Z]{5}$/) });
 const missing = () => new HttpError(404, "We could not find that order in your account.", "not_found");
 
-export function orderRoutes() {
+export function orderRoutes(env: Pick<Env, "CHECKOUT_RATE_LIMIT">) {
   const r = Router();
+  // Fair use: checkout attempts per signed-in user (not per IP, so a shared office connection is not punished).
+  const checkoutLimiter = rateLimit({
+    windowMs: 15 * 60_000, limit: env.CHECKOUT_RATE_LIMIT, standardHeaders: true, legacyHeaders: false,
+    keyGenerator: (req) => `user:${req.user!.id}`,
+    handler: (_req, res) => { res.status(429).json({ error: "Too many order attempts. Wait a few minutes, then try again. Your cart is kept.", code: "rate_limited" }); },
+  });
 
   r.get("/", async (req, res) => { res.json(await listCustomerOrders(req.user!.id)); });
 
-  r.post("/", requirePermission("order.place"), async (req, res) => {
+  r.post("/", requirePermission("order.place"), checkoutLimiter, async (req, res) => {
     const input = checkoutSchema.parse(req.body);
     const { order, replayed } = await placeOrder({ id: req.user!.id, role: req.user!.role }, input);
     // A repeated submit with the same operationKey gets the first result back, with 200 instead of 201.

@@ -11,6 +11,10 @@ const schema = z.object({
   DEFAULT_PASSWORD: z.string().min(8).default("FreshFlow2026!"),
   /** Login/register attempts allowed per IP per 15 minutes. */
   AUTH_RATE_LIMIT: z.coerce.number().int().positive().default(30),
+  /** Checkout attempts allowed per signed-in user per 15 minutes (fair use; the global /api limiter still applies). */
+  CHECKOUT_RATE_LIMIT: z.coerce.number().int().positive().default(10),
+  /** "off" turns off the background job that rejects New orders older than new_order_expiry_hours (tests, one-off scripts). */
+  ORDER_EXPIRY_JOB: z.enum(["on", "off"]).default("on"),
 });
 // A missing NODE_ENV is treated as production: never fall back to dev secrets silently.
 export type Env = z.infer<typeof schema>;

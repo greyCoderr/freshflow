@@ -19,7 +19,7 @@ export function mountGuardedAreas(app: Express, env: Env) {
   const built: Partial<Record<(typeof API_GUARDS)[number]["path"], Router>> = {
     "/api/users": userRoutes(env),
     "/api/cart": cartRoutes(),
-    "/api/orders": orderRoutes(),
+    "/api/orders": orderRoutes(env),
     "/api/staff/orders": staffOrderRoutes(),
     "/api/inventory": inventoryRoutes(),
     "/api/movements": movementRoutes(),

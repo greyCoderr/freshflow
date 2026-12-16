@@ -12,7 +12,8 @@ import { isUniqueViolation, STOCK_TX, withTxRetry } from "../lib/tx.js";
 
 type Tx = Prisma.TransactionClient;
 
-export interface OrderActor { id: number; role: RoleName; permissions: readonly Permission[] }
+/** id null + role SYSTEM = the server itself (the stale-order expiry job), never a signed-in person. */
+export interface OrderActor { id: number | null; role: RoleName | "SYSTEM"; permissions: readonly Permission[] }
 
 /** Who is asking decides which order a number or id may reach (object-level authorization). */
 export type OrderScope = { kind: "customer"; userId: number } | { kind: "staff" };

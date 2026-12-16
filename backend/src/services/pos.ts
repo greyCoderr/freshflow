@@ -1,5 +1,5 @@
 import { randomInt } from "node:crypto";
-import { availableStock, formatPeso, type PosSaleInput } from "@freshflow/shared";
+import { POS_STOCK_LOST_MESSAGE, availableStock, formatPeso, type PosSaleInput } from "@freshflow/shared";
 import type { Prisma } from "../generated/prisma/index.js";
 import { prisma } from "../db.js";
 import { HttpError } from "../lib/http.js";
@@ -83,7 +83,7 @@ export async function completeSale(cashier: { id: number }, input: PosSaleInput)
           else if (want > available) problems.push({ productId: id, name: p.name, requested: want, available, message: available <= 0 ? "Out of stock. Remove it." : `Only ${available} left. Lower the quantity.` });
         }
         if (problems.length) {
-          throw new HttpError(409, "Not enough stock for this sale. Nothing was sold. Fix the marked lines and complete the sale again.", "stock_changed", undefined, { problems });
+          throw new HttpError(409, `${POS_STOCK_LOST_MESSAGE} Nothing was sold yet.`, "stock_changed", undefined, { problems });
         }
 
         const lines = ids.map((id) => {

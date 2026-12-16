@@ -9,7 +9,8 @@ import { loadEnv } from "../../src/env.js";
 import { seedRolesAndPermissions } from "../../src/lib/access-seed.js";
 
 export { prisma };
-export const makeApp = (): Express => createApp(loadEnv());
+/** The app on the test env; `o` overrides single settings (e.g. a low CHECKOUT_RATE_LIMIT). */
+export const makeApp = (o: Record<string, string> = {}): Express => createApp(loadEnv({ ...process.env, ...o }));
 export const TEST_PASSWORD = "Correct-Horse-9";
 
 /** Empties every table except Prisma's migration history, then re-seeds roles and permissions. */

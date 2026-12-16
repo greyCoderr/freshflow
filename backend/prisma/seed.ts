@@ -25,6 +25,8 @@ async function main() {
   }
   await prisma.setting.upsert({ where: { key: "delivery_enabled" }, update: {}, create: { key: "delivery_enabled", value: "false" } });
   await prisma.setting.upsert({ where: { key: "deduct_at" }, update: {}, create: { key: "deduct_at", value: "CONFIRMED" } });
+  // BFDC-TBD (08): hours a New order may wait before it is rejected automatically and its stock released.
+  await prisma.setting.upsert({ where: { key: "new_order_expiry_hours" }, update: {}, create: { key: "new_order_expiry_hours", value: "24" } });
   console.log("Seed complete.");
 }
 main().finally(() => prisma.$disconnect());

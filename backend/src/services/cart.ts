@@ -1,4 +1,4 @@
-import { MAX_CART_LINES, availableStock, cartLineProblem, stockLimitMessage, type CartLineProblem } from "@freshflow/shared";
+import { MAX_CART_LINES, MAX_PER_ORDER_LINE, availableStock, cartLineProblem, stockLimitMessage, type CartLineProblem } from "@freshflow/shared";
 import { prisma } from "../db.js";
 import { HttpError } from "../lib/http.js";
 import { deliveryEnabled } from "../lib/settings.js";
@@ -69,6 +69,10 @@ async function sellable(productId: number) {
 const stockLimit = (productId: number, available: number, inCart: number) =>
   new HttpError(409, stockLimitMessage(available, inCart), "stock_limit", undefined, { productId, available, inCart });
 
+/** BFDC-TBD (08): fair-use cap per product line of one order. */
+const overLimit = (inCart: number) => new HttpError(400, `One order can take up to ${MAX_PER_ORDER_LINE} of each product${inCart ? ` (${inCart} already in your cart)` : ""}.`,
+  "validation", { quantity: [`At most ${MAX_PER_ORDER_LINE} per order`] });
+
 /** Add: the quantity is added to what is already in the cart. Checked against stock now (advisory) and again at checkout. */
 export async function addToCart(userId: number, productId: number, quantity: number) {
   await requireCustomer(userId);
@@ -79,7 +83,7 @@ export async function addToCart(userId: number, productId: number, quantity: num
   if (!existing && (await prisma.cartItem.count({ where: { cartId: cart.id } })) >= MAX_CART_LINES)
     throw new HttpError(409, `A cart holds up to ${MAX_CART_LINES} different products. Place this order first.`, "cart_full");
   if (inCart + quantity > available) throw stockLimit(productId, available, inCart);
-  if (inCart + quantity > 1000) throw new HttpError(400, "That is more than we can take in one order.", "validation", { quantity: ["That is more than we can take in one order"] });
+  if (inCart + quantity > MAX_PER_ORDER_LINE) throw overLimit(inCart);
   await prisma.cartItem.upsert({
     where: { cartId_productId: { cartId: cart.id, productId } },
     create: { cartId: cart.id, productId, quantity },
@@ -95,6 +99,7 @@ export async function setCartQuantity(userId: number, productId: number, quantit
   if (!cart || !item) throw new HttpError(404, "That item is not in your cart any more.", "not_in_cart");
   const { available } = await sellable(productId);
   if (quantity > available) throw stockLimit(productId, available, 0);
+  if (quantity > MAX_PER_ORDER_LINE) throw overLimit(0);
   await prisma.cartItem.update({ where: { cartId_productId: { cartId: cart.id, productId } }, data: { quantity } });
 }
 

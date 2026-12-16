@@ -18,6 +18,7 @@
     "test:unit": "npm run build -w @freshflow/shared && vitest run --project unit",
     "db:migrate": "npm run db:migrate -w @freshflow/backend",
     "db:seed": "npm run db:seed -w @freshflow/backend",
+    "inventory:reconcile": "npm run inventory:reconcile -w @freshflow/backend",
     "start": "node --env-file-if-exists=.env backend/dist/server.js",
     "predev": "npm run build -w @freshflow/shared && npm run prisma:generate -w @freshflow/backend",
     "postinstall": "npm run build -w @freshflow/shared",

@@ -32,6 +32,8 @@ export const DB_TEST_ENV = {
   SESSION_HOURS: "12",
   DEFAULT_PASSWORD: "Temp-Pass-2026",
   AUTH_RATE_LIMIT: "100000",
+  CHECKOUT_RATE_LIMIT: "100000",
+  ORDER_EXPIRY_JOB: "off",
 } as const;
 
 export const ROOT_DIR = root;

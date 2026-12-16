@@ -1,4 +1,4 @@
-import { CUSTOMER_CANCELLABLE, REASON_REQUIRED, CART_PROBLEM_TEXT, cartLineProblem, isOrderActive, formatPeso, type CartLineProblem, type CheckoutInput, type RoleName } from "@freshflow/shared";
+import { MAX_OPEN_NEW_ORDERS, STOCK_LOST_MESSAGE, CUSTOMER_CANCELLABLE, REASON_REQUIRED, CART_PROBLEM_TEXT, cartLineProblem, isOrderActive, formatPeso, type CartLineProblem, type CheckoutInput, type RoleName } from "@freshflow/shared";
 import type { Prisma } from "../generated/prisma/index.js";
 import { prisma } from "../db.js";
 import { HttpError } from "../lib/http.js";
@@ -83,6 +83,13 @@ export async function placeOrder(user: { id: number; role: RoleName }, input: Ch
         const prior = await findByKey(tx, input.operationKey, customer.id);
         if (prior) return prior;
 
+        // Fair use (BFDC-TBD 08): a customer may hold only a few New orders at once. Counted under the Cart lock,
+        // so two tabs cannot both slip under the limit.
+        const openNew = await tx.order.count({ where: { customerId: customer.id, status: "NEW" } });
+        if (openNew >= MAX_OPEN_NEW_ORDERS) {
+          throw new HttpError(409, `You already have ${openNew} orders waiting for BFDC to confirm. Wait for them, or cancel one, before placing another.`, "too_many_open_orders", undefined, { openNew });
+        }
+
         const cartId = carts[0] ? Number(carts[0].id) : null;
         const items = cartId == null ? [] : await tx.cartItem.findMany({ where: { cartId }, include: { product: true }, orderBy: { productId: "asc" } });
         if (items.length === 0) throw new HttpError(409, "Your cart is empty. Add products before placing an order.", "cart_empty");
@@ -96,7 +103,9 @@ export async function placeOrder(user: { id: number; role: RoleName }, input: Ch
           if (problem) problems.push({ productId: i.productId, name: i.product.name, requested: i.quantity, available, problem, message: CART_PROBLEM_TEXT[problem](available) });
         }
         if (problems.length) {
-          throw new HttpError(409, "Stock changed since you added these items. Review your cart, then place the order again.", "stock_changed", undefined, { problems });
+          // The loser of a race for the last units hears it plainly; nothing was saved and the cart stays as it was.
+          const lost = problems.some((p) => p.problem === "out_of_stock" || p.problem === "over_available");
+          throw new HttpError(409, lost ? STOCK_LOST_MESSAGE : "Some items in your cart need a change. Review your cart, then place the order again.", "stock_changed", undefined, { problems });
         }
 
         // 4. Server prices only. Whatever the client sent about prices was stripped by the schema.

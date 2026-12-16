@@ -15,3 +15,10 @@ export async function deductAt(db: Db = prisma): Promise<DeductAt> {
   const s = await db.setting.findUnique({ where: { key: "deduct_at" } });
   return (DEDUCT_AT_OPTIONS as readonly string[]).includes(s?.value ?? "") ? (s!.value as DeductAt) : "CONFIRMED";
 }
+
+/** BFDC-TBD (08): hours a New order may wait for BFDC before it is rejected automatically. Missing or bad = 24. */
+export async function newOrderExpiryHours(db: Db = prisma): Promise<number> {
+  const s = await db.setting.findUnique({ where: { key: "new_order_expiry_hours" } });
+  const n = Number(s?.value);
+  return Number.isFinite(n) && n >= 1 && n <= 24 * 30 ? n : 24;
+}

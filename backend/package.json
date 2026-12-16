@@ -8,7 +8,8 @@
     "prisma:generate": "prisma generate",
     "db:migrate": "node --env-file=../.env ../node_modules/prisma/build/index.js migrate dev",
     "db:deploy": "node --env-file=../.env ../node_modules/prisma/build/index.js migrate deploy",
-    "db:seed": "node --env-file=../.env --import tsx prisma/seed.ts"
+    "db:seed": "node --env-file=../.env --import tsx prisma/seed.ts",
+    "inventory:reconcile": "node --env-file=../.env --import tsx src/scripts/reconcile.ts"
   },
   "dependencies": {
     "@freshflow/shared": "*",
